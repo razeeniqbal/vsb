@@ -35,7 +35,7 @@ export function OrganizeSection({ bare = false }: { bare?: boolean }) {
   return (
     <section id="organize" aria-labelledby="organize-heading" className={`scroll-mt-16 border-t border-ink-600 ${bare ? 'py-10' : 'vsb-gutter py-12'}`}>
       {bare
-        ? <h3 id="organize-heading" className="mb-5 font-display text-2xl font-bold uppercase tracking-wide text-chalk">{t('v2.organizer.title')}</h3>
+        ? <h3 id="organize-heading" className="mb-5 font-display text-2xl font-bold text-chalk">{t('v2.organizer.title')}</h3>
         : <h2 id="organize-heading" className="vsb-display mb-6 text-3xl sm:text-4xl">{t('v2.organizer.title')}</h2>}
 
       {isOrganizer ? (
@@ -43,7 +43,7 @@ export function OrganizeSection({ bare = false }: { bare?: boolean }) {
           <p className="text-slate-300">{t('v2.organizer.youAre')}</p>
           {hasQr === false && <p className="mt-3 border-l-2 border-amber-400 pl-3 text-sm text-amber-200">{t('v2.organizer.noQr')}</p>}
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link to="/admin/sessions" className="v2-btn-primary !px-6 font-display uppercase tracking-wider">{t('v2.nav.organizerConsole')} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+            <Link to="/admin/sessions" className="v2-btn-primary !px-6">{t('v2.nav.organizerConsole')} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
             <Link to="/admin/payment-qr" className="v2-btn-secondary">{t('v2.organizer.paymentQr')}</Link>
           </div>
         </div>

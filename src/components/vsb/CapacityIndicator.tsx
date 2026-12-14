@@ -12,7 +12,7 @@ export function CapacityIndicator({ confirmed, max, size = 'md' }: { confirmed: 
 
   return (
     <div>
-      <p className={`font-display font-bold uppercase tracking-wide ${size === 'sm' ? 'text-sm' : 'text-base'}`}>
+      <p className={`font-display font-bold ${size === 'sm' ? 'text-sm' : 'text-base'}`}>
         <span className="text-chalk">{filled}</span>
         <span className="text-muted"> / {max} {t('v2.capacity.players')}</span>
       </p>

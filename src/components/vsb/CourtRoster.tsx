@@ -107,7 +107,7 @@ export function CourtRoster({ items, openCount, selected, onSelect, orientation,
             </button>
           ))}
           {openElsewhere > 0 && (
-            <span className="font-display text-sm font-bold uppercase tracking-wider text-muted">{t('v2.whosPlaying.moreOpen', { count: openElsewhere })}</span>
+            <span className="font-display text-sm font-bold text-muted">{t('v2.whosPlaying.moreOpen', { count: openElsewhere })}</span>
           )}
         </div>
       )}
@@ -146,7 +146,7 @@ function PlayerMarker({ player, pressed, onClick, delay, compact }: { player: Co
       </span>
       <span className={`mt-1 flex max-w-full items-baseline gap-1 bg-ink/90 px-1.5 py-0.5 leading-tight ${compact ? 'text-[10px]' : 'text-xs'}`} aria-hidden>
         <span className="truncate font-bold text-chalk">{player.display_name}</span>
-        {tag && <span className="flex-shrink-0 font-display font-bold tracking-wider text-vsb-300">{tag}</span>}
+        {tag && <span className="flex-shrink-0 font-display font-bold text-vsb-300">{tag}</span>}
       </span>
     </button>
   );
@@ -159,7 +159,7 @@ function OpenMarker({ compact }: { compact: boolean }) {
       <span className={`flex items-center justify-center rounded-full border-2 border-dashed border-chalk/80 bg-ink/50 text-chalk ${compact ? 'h-9 w-9' : 'h-11 w-11 2xl:h-12 2xl:w-12'}`} aria-hidden>
         <Plus className="h-4 w-4" />
       </span>
-      <span className="mt-1 bg-ink/80 px-1.5 font-display text-[10px] font-bold uppercase tracking-wider text-chalk" aria-hidden>{t('v2.whosPlaying.open')}</span>
+      <span className="mt-1 bg-ink/80 px-1.5 font-display text-[10px] font-bold text-chalk" aria-hidden>{t('v2.whosPlaying.open')}</span>
     </div>
   );
 }

@@ -75,20 +75,20 @@ export default function LandingPage() {
       <section className="relative overflow-hidden border-b border-ink-600">
         <div className="relative lg:flex lg:min-h-[max(34rem,calc(100svh-8.25rem))] lg:items-center">
           <div className="vsb-gutter relative z-10 -mb-[58vw] pt-10 md:-mb-[6vw] md:pt-14 lg:mb-0 lg:w-[50%] lg:py-10 xl:py-16">
-            <p className="vsb-meta mb-5 !text-vsb-400">{t('v2.landing.eyebrow')}</p>
+            <p className="mb-4 text-base font-medium text-vsb-300">{t('v2.landing.eyebrow')}</p>
             <h1 className="vsb-display text-[clamp(3rem,12vw,4.5rem)] md:text-[clamp(4rem,8vw,5.5rem)] lg:text-[clamp(3.5rem,5.5vw,7rem)]">
               {t('v2.landing.heroLine1')}<br />
               {t('v2.landing.heroLine2')}<br />
               <span className="text-vsb-500">{t('v2.landing.heroLine3')}</span>
             </h1>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-slate-300">
-              {t('v2.landing.heroSub1')}<br />{t('v2.landing.heroSub2')}<br />{t('v2.landing.heroSub3')}
+              {t('v2.landing.heroSubtitle')}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to={findGameTo} className="v2-btn-primary !px-8 !py-4 font-display text-lg uppercase tracking-wider">
+              <Link to={findGameTo} className="v2-btn-primary !px-8 !py-4 text-base">
                 {t('v2.landing.findGame')} <ArrowRight className="h-5 w-5" aria-hidden />
               </Link>
-              <Link to={whosPlayingTo} className="v2-btn-secondary !border-chalk/40 !bg-ink/80 !px-8 !py-4 font-display text-lg uppercase tracking-wider">
+              <Link to={whosPlayingTo} className="v2-btn-secondary !border-chalk/40 !bg-ink/80 !px-8 !py-4 text-base">
                 {t('v2.landing.seeWhosPlaying')}
               </Link>
             </div>
@@ -114,11 +114,11 @@ export default function LandingPage() {
 
         </div>
 
-        {/* Hero metadata rail */}
+        {/* Hero rail: what the club is about, in four words */}
         <div className="vsb-gutter relative grid grid-cols-2 border-t border-ink-600 bg-ink sm:grid-cols-4">
           {pillars.map((p, i) => (
-            <p key={p} className={`py-4 font-display text-sm font-bold uppercase tracking-[0.15em] text-chalk sm:py-5 sm:text-base sm:tracking-[0.3em] ${i % 2 === 1 ? 'border-l border-ink-600 pl-4 sm:pl-6' : ''} ${i === 2 ? 'sm:border-l sm:border-ink-600 sm:pl-6' : ''}`}>
-              <span className="text-vsb-500">0{i + 1}</span><span className="mx-2 text-muted" aria-hidden>/</span>{p}
+            <p key={p} className={`py-4 font-display text-lg font-semibold text-slate-300 sm:py-5 ${i % 2 === 1 ? 'border-l border-ink-600 pl-4 sm:pl-6' : ''} ${i === 2 ? 'sm:border-l sm:border-ink-600 sm:pl-6' : ''}`}>
+              {p}
             </p>
           ))}
         </div>
@@ -128,10 +128,9 @@ export default function LandingPage() {
       <FullWidthSection labelledBy="next-on-court">
         <SectionHeader
           id="next-on-court"
-          meta={t('v2.landing.nextMeta')}
           title={t('v2.landing.nextOnCourt')}
           aside={profile && openSessions.length > 0 && (
-            <Link to="/sessions" className="inline-flex items-center gap-2 font-display text-lg font-bold uppercase tracking-wider text-vsb-400 hover:text-vsb-300">
+            <Link to="/sessions" className="hub-link">
               {t('v2.landing.allSessions', { count: openSessions.length })} <ArrowRight className="h-5 w-5" aria-hidden />
             </Link>
           )}
@@ -145,7 +144,7 @@ export default function LandingPage() {
           ) : featured.length === 0 ? (
             <div className="flex flex-wrap items-end justify-between gap-4 border-y border-ink-600 py-8">
               <div>
-                <p className="font-display text-3xl font-bold uppercase text-chalk">{t('v2.landing.noSessionsTitle')}</p>
+                <p className="font-display text-3xl font-bold text-chalk">{t('v2.landing.noSessionsTitle')}</p>
                 <p className="mt-2 max-w-lg text-slate-400">{t('v2.sessions.newGamesWhere')}</p>
               </div>
               {settings?.whatsapp_group_link && (
@@ -169,7 +168,6 @@ export default function LandingPage() {
       <section aria-labelledby="community-heading" className="relative overflow-hidden border-t border-ink-600">
         <div className="vsb-gutter grid gap-8 pt-16 lg:grid-cols-[1fr_1fr] lg:items-end lg:pt-24">
           <div>
-            <p className="vsb-meta mb-4">{t('v2.landing.communityMeta')}</p>
             <h2 id="community-heading" className="vsb-display text-5xl sm:text-6xl lg:text-7xl">
               {t('v2.landing.communityLine1')}<br />{t('v2.landing.communityLine2')}
             </h2>
@@ -180,13 +178,13 @@ export default function LandingPage() {
               <p className="vsb-meta mb-2">{t('v2.landing.everyPosition')}</p>
               <p className="flex flex-wrap gap-2">
                 {PLAYING_POSITIONS.map((p) => (
-                  <span key={p} className="border border-ink-500 px-2.5 py-1 font-display text-sm font-bold tracking-wider text-chalk">{POSITION_ABBR[p]}</span>
+                  <span key={p} className="border border-ink-500 px-2.5 py-1 font-display text-sm font-bold text-chalk">{POSITION_ABBR[p]}</span>
                 ))}
               </p>
             </div>
             <div>
               <p className="vsb-meta mb-2">{t('v2.landing.everyLevel')}</p>
-              <p className="flex flex-wrap gap-x-5 gap-y-1 font-display text-lg font-bold uppercase tracking-wider text-slate-300">
+              <p className="flex flex-wrap gap-x-5 gap-y-1 font-display text-lg font-bold text-slate-300">
                 {SKILL_LEVELS.map((l) => <span key={l}>{t(SKILL_LEVEL_KEY[l])}</span>)}
               </p>
             </div>
@@ -215,7 +213,6 @@ export default function LandingPage() {
             </div>
           </div>
           <div>
-            <p className="vsb-meta mb-4 !text-vsb-400">{t('v2.landing.identityMeta')}</p>
             <h2 id="identity-heading" className="vsb-display text-5xl sm:text-6xl lg:text-7xl">
               {t('v2.landing.identityLine1')}<br /><span className="text-vsb-500">{t('v2.landing.identityLine2')}</span>
             </h2>
@@ -225,7 +222,7 @@ export default function LandingPage() {
               <li className="flex gap-3"><span className="mt-2.5 h-0.5 w-3 flex-shrink-0 bg-vsb-500" aria-hidden />{t('v2.landing.identityPoint2')}</li>
               <li className="flex gap-3"><span className="mt-2.5 h-0.5 w-3 flex-shrink-0 bg-vsb-500" aria-hidden />{t('v2.landing.identityPoint3')}</li>
             </ul>
-            <Link to={profile ? '/profile/player' : '/register'} className="v2-btn-primary mt-9 !px-8 !py-4 font-display text-lg uppercase tracking-wider">
+            <Link to={profile ? '/profile/player' : '/register'} className="v2-btn-primary mt-9 !px-8 !py-4 text-base">
               {t('v2.landing.createPlayer')} <ArrowRight className="h-5 w-5" aria-hidden />
             </Link>
           </div>
@@ -239,8 +236,8 @@ export default function LandingPage() {
         <ol className="mt-8 grid border-t border-ink-600 sm:grid-cols-3">
           {steps.map((step, i) => (
             <li key={step.title} className={`py-6 sm:pr-8 ${i > 0 ? 'border-t border-ink-600 sm:border-l sm:border-t-0 sm:pl-8' : ''}`}>
-              <p className="font-display text-5xl font-extrabold uppercase leading-none lg:text-6xl">
-                <span className="text-vsb-500">{String(i + 1).padStart(2, '0')}</span> <span className="text-chalk">{step.title}</span>
+              <p className="font-display text-5xl font-bold leading-none lg:text-6xl">
+                <span className="tabular-nums text-vsb-500">{i + 1}</span> <span className="text-chalk">{step.title}</span>
               </p>
               <p className="mt-3 max-w-sm text-slate-300">{step.desc}</p>
             </li>
@@ -248,7 +245,7 @@ export default function LandingPage() {
         </ol>
 
         <div className="mt-12 grid gap-x-16 border-t border-ink-600 pt-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
-          <h3 className="vsb-meta mb-2 lg:mt-5">{t('v2.landing.questions')}</h3>
+          <h3 className="mb-2 font-display text-2xl font-bold text-chalk lg:mt-4">{t('v2.landing.questions')}</h3>
           <div className="grid gap-x-12 md:grid-cols-2">
             {faqs.map((faq, i) => (
               <details key={i} className="group border-b border-ink-600 py-4">
@@ -283,7 +280,7 @@ export default function LandingPage() {
               )}
             </p>
           </div>
-          <Link to={findGameTo} className="v2-btn-primary !px-8 !py-4 font-display text-lg uppercase tracking-wider">
+          <Link to={findGameTo} className="v2-btn-primary !px-8 !py-4 text-base">
             {t('v2.landing.findGame')} <ArrowRight className="h-5 w-5" aria-hidden />
           </Link>
         </div>

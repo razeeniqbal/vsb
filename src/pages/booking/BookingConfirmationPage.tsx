@@ -94,7 +94,7 @@ export default function BookingConfirmationPage() {
           <div className="pb-10 md:pb-14">
             <BookingSteps current={isConfirmed ? 3 : 2} />
             {!isConfirmed && (
-              <p className="mt-8 font-display text-lg font-bold uppercase tracking-wider text-amber-300">
+              <p className="mt-8 font-display text-lg font-bold text-amber-300">
                 {verifying ? t('bookingConfirmation.pendingVerification') : t('v2.booking.payToConfirm')}
               </p>
             )}
@@ -103,13 +103,13 @@ export default function BookingConfirmationPage() {
             </h1>
 
             <div className="mt-8 flex flex-wrap items-end gap-x-8 gap-y-4 border-t border-ink-600 pt-6">
-              <p className="font-display uppercase leading-none" aria-hidden>
-                <span className="block text-sm font-bold tracking-[0.25em] text-vsb-300">{d.weekday}</span>
-                <span className="block text-7xl font-extrabold text-chalk">{String(d.day).padStart(2, '0')}</span>
-                <span className="block text-sm font-bold tracking-[0.25em] text-chalk">{d.month}</span>
+              <p className="font-display leading-none" aria-hidden>
+                <span className="block text-sm font-bold text-vsb-300">{d.weekday}</span>
+                <span className="block text-7xl font-bold text-chalk">{String(d.day).padStart(2, '0')}</span>
+                <span className="block text-sm font-bold text-chalk">{d.month}</span>
               </p>
               <div className="min-w-0 pb-1">
-                <p className="font-display text-3xl font-extrabold uppercase leading-none tracking-wide text-chalk sm:text-4xl">{session.title}</p>
+                <p className="font-display text-3xl font-bold leading-none text-chalk sm:text-4xl">{session.title}</p>
                 <p className="mt-2 text-lg text-slate-200">
                   {t('v2.session.timeRange', { start: formatTime(session.start_time), end: formatTime(session.end_time) })}
                 </p>
@@ -132,11 +132,11 @@ export default function BookingConfirmationPage() {
           <dl className="grid grid-cols-2 gap-6 border-b border-ink-600 pb-6">
             <div>
               <dt className="vsb-meta mb-1">{t('bookingConfirmation.bookingReference')}</dt>
-              <dd className="font-mono text-2xl font-bold tracking-wider text-chalk">{booking.booking_reference}</dd>
+              <dd className="font-mono text-2xl font-bold text-chalk">{booking.booking_reference}</dd>
             </div>
             <div>
               <dt className="vsb-meta mb-1">{isConfirmed ? t('bookingConfirmation.amountPaid') : t('bookingConfirmation.amountDue')}</dt>
-              <dd className={`font-display text-2xl font-extrabold sm:text-3xl ${isConfirmed ? 'text-green-400' : 'text-amber-300'}`}>{formatCurrency(totalAmount)}</dd>
+              <dd className={`font-display text-2xl font-bold sm:text-3xl ${isConfirmed ? 'text-green-400' : 'text-amber-300'}`}>{formatCurrency(totalAmount)}</dd>
             </div>
             {isConfirmed && payment?.payment_method && (
               <div>
@@ -179,8 +179,8 @@ export default function BookingConfirmationPage() {
 
         <div className="space-y-5">
           <div className="grid grid-cols-2 gap-3">
-            <Link to={`/bookings/${booking.id}`} className="v2-btn-primary !py-3.5 font-display uppercase tracking-wider">{t('v2.booking.viewGame')}</Link>
-            <Link to="/bookings" className="v2-btn-secondary !py-3.5 font-display uppercase tracking-wider">{t('v2.nav.myGames')}</Link>
+            <Link to={`/bookings/${booking.id}`} className="v2-btn-primary !py-3.5">{t('v2.booking.viewGame')}</Link>
+            <Link to="/bookings" className="v2-btn-secondary !py-3.5">{t('v2.nav.myGames')}</Link>
           </div>
           <div className="flex flex-col items-start gap-3 border-t border-ink-600 pt-5">
             <button onClick={handleAddToCalendar} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-200 hover:text-white">

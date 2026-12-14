@@ -44,7 +44,7 @@ export function YourGameForm({ value, onChange, idPrefix = 'yg' }: { value: Your
 function Question({ legend, hint, children }: { legend: string; hint?: string; children: ReactNode }) {
   return (
     <fieldset>
-      <legend className="font-display text-lg font-bold uppercase tracking-wide text-chalk">{legend}</legend>
+      <legend className="font-display text-lg font-bold text-chalk">{legend}</legend>
       {hint && <p className="text-xs text-muted">{hint}</p>}
       <div className="mt-3 flex flex-wrap gap-2">{children}</div>
     </fieldset>
@@ -53,7 +53,7 @@ function Question({ legend, hint, children }: { legend: string; hint?: string; c
 
 function Chip({ type, name, checked, onChange, label }: { type: 'radio' | 'checkbox'; name: string; checked: boolean; onChange: () => void; label: string }) {
   return (
-    <label className={`inline-flex cursor-pointer select-none items-center gap-1.5 border px-3 py-2 font-display text-sm font-bold uppercase tracking-wider transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-vsb-400 ${
+    <label className={`inline-flex cursor-pointer select-none items-center gap-1.5 border px-3 py-2 font-display text-sm font-bold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-vsb-400 ${
       checked ? 'border-vsb-500 bg-vsb-600/25 text-chalk' : 'border-ink-500 text-slate-300 hover:border-slate-400 hover:text-chalk'
     }`}>
       <input type={type} name={name} checked={checked} onChange={onChange} className="sr-only" />

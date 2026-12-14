@@ -113,7 +113,7 @@ Two experiences, one design system:
   status); Checkout = your game | your slot; Confirmation = "You're on
   court." with the player's own generated player; Auth = `AuthLayout`
   (brand art | form, form only on phones).
-- **Environmental language** (index.css): `.vsb-index` ("01 / PEOPLE") and
+- **Environmental language** (index.css): `.vsb-index` ("Session / VSB") and
   `.vsb-watermark` (one very faint word behind a composition). Watermarks
   are rare: Home's closing CTA and the My VSB identity (the player's
   position) only. Never decorate empty space; fix the composition instead.
@@ -149,7 +149,8 @@ Two experiences, one design system:
 - **Primitives** (src/index.css): `.v2-surface`, `.v2-btn-primary`,
   `.v2-btn-secondary`, `.v2-chip`, `.v2-input`, `.v2-heading`, `.vsb-tab`
   (underline tabs/filters — not pills). Court geometry: `<CourtLines />`. Headings use
-  the condensed display face (`font-display`, Barlow Condensed), uppercase.
+  the condensed display face (`font-display`, Barlow Condensed), bold, in
+  **sentence case** (see rule 5).
 - **Production artwork is locked** and lives in `public/assets/vsb/`
   (brand, hero, court, players, states), generated from the supplied PNGs by
   resizing/cropping/re-encoding only. Reference it **only through
@@ -219,3 +220,15 @@ Before considering a component done, check it against the list above. If
 you're about to write `backdrop-blur`, a second gradient on the same screen,
 or an icon in front of a heading purely for "polish," stop and ask whether
 it's earning its place.
+
+5. **Sentence case, no tracked caps (player screens).** Headings, labels,
+   buttons, tabs and links are sentence case: no `uppercase`, no
+   `tracking-*` letter spacing, no all-caps strings in `en.json`/`ms.json`.
+   Hierarchy comes from size and colour. Don't put a small label above a
+   heading that only repeats it ("THE ROSTER" over "Who's playing"); a label
+   earns its place only when it names a value (Date, Time, Price per player).
+   No zero-padded numbers ("01") as decoration, no exclamation marks, and
+   headings end without a period (a multi-sentence tagline may keep its
+   own). Prices use `formatPrice` (RM 25, RM 12.50) everywhere. Admin
+   (`/admin/*`) keeps its compact `.adm-*` labels. `PlayerCard` keeps its
+   approved composition.

@@ -60,9 +60,9 @@ export default function CommunityPage() {
             <h1 className="vsb-display text-5xl sm:text-6xl xl:text-7xl">{t('v2.community.titleLine1')}<br />{t('v2.community.titleLine2')}</h1>
             <p className="mt-5 max-w-xl text-lg text-slate-300">{t('v2.community.intro')}</p>
             {!loading && !error && (
-              <dl className="mt-8 flex gap-10 font-display uppercase leading-none">
-                <div className="flex flex-col-reverse"><dt className="mt-1 text-sm font-bold tracking-[0.2em] text-muted">{t('v2.community.statMembers')}</dt><dd className="text-5xl font-extrabold text-chalk">{String(players.length).padStart(2, '0')}</dd></div>
-                <div className="flex flex-col-reverse"><dt className="mt-1 text-sm font-bold tracking-[0.2em] text-muted">{t('v2.community.statPlayingSoon')}</dt><dd className="text-5xl font-extrabold text-vsb-400">{String(playingSoon).padStart(2, '0')}</dd></div>
+              <dl className="mt-8 flex gap-10 font-display leading-none">
+                <div className="flex flex-col-reverse"><dt className="mt-1 text-sm font-bold text-muted">{t('v2.community.statMembers')}</dt><dd className="text-5xl font-bold text-chalk">{String(players.length).padStart(2, '0')}</dd></div>
+                <div className="flex flex-col-reverse"><dt className="mt-1 text-sm font-bold text-muted">{t('v2.community.statPlayingSoon')}</dt><dd className="text-5xl font-bold text-vsb-400">{String(playingSoon).padStart(2, '0')}</dd></div>
               </dl>
             )}
           </div>
@@ -112,7 +112,7 @@ export default function CommunityPage() {
             <p className="py-16 text-slate-400">{t('v2.community.error')}</p>
           ) : shown.length === 0 ? (
             <div className="border-b border-ink-600 py-12">
-              <p className="font-display text-3xl font-extrabold uppercase leading-none text-chalk">{t('v2.community.none')}</p>
+              <p className="font-display text-3xl font-bold leading-none text-chalk">{t('v2.community.none')}</p>
               {filtered && <button onClick={clear} className="hub-link mt-4">{t('v2.sessions.clearFilters')}</button>}
             </div>
           ) : (
@@ -120,7 +120,7 @@ export default function CommunityPage() {
               <p className="sr-only" aria-live="polite">{t('v2.community.showing', { count: shown.length })}</p>
               {groups.map((g) => (
                 <section key={g.key} aria-labelledby={`grp-${g.key}`}>
-                  <h3 id={`grp-${g.key}`} className="mb-4 flex items-baseline gap-4 font-display text-2xl font-extrabold uppercase tracking-wide text-chalk">
+                  <h3 id={`grp-${g.key}`} className="mb-4 flex items-baseline gap-4 font-display text-2xl font-bold text-chalk">
                     {g.key !== 'none' && <span className="text-vsb-500">{POSITION_ABBR[g.key]}</span>}
                     {t(`v2.community.group.${g.key === 'none' ? 'none' : POSITION_ABBR[g.key]}`)}
                     <span className="text-base font-bold text-muted">{g.items.length}</span>
@@ -151,10 +151,10 @@ function MemberTile({ p, lang }: { p: CommunityPlayer; lang: string }) {
       <PlayerAvatar name={p.display_name} src={p.avatar_url} size="lg" />
       <div className="min-w-0 flex-1">
         <p className="flex items-baseline gap-2">
-          <span className="truncate font-display text-2xl font-extrabold uppercase leading-none text-chalk">{p.display_name}</span>
-          {p.is_me && <span className="font-display text-xs font-bold uppercase tracking-wider text-vsb-400">{t('v2.community.you')}</span>}
+          <span className="truncate font-display text-2xl font-bold leading-none text-chalk">{p.display_name}</span>
+          {p.is_me && <span className="font-display text-xs font-bold text-vsb-400">{t('v2.community.you')}</span>}
         </p>
-        <p className="mt-1.5 truncate font-display text-sm font-bold uppercase tracking-wider text-slate-300">
+        <p className="mt-1.5 truncate font-display text-sm font-bold text-slate-300">
           {[p.playing_position ? t(POSITION_KEY[p.playing_position]) : t('v2.community.noPosition'),
             p.skill_level ? t(SKILL_LEVEL_KEY[p.skill_level]) : null].filter(Boolean).join(' · ')}
         </p>

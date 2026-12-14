@@ -234,7 +234,7 @@ export default function CheckoutPage() {
   if (needsPasskey && !unlocked) {
     return (
       <div className="vsb-gutter py-10">
-        <Link to={`/sessions/${session.id}`} className="mb-8 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted hover:text-chalk">
+        <Link to={`/sessions/${session.id}`} className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-chalk">
           <ArrowLeft className="h-4 w-4" aria-hidden /> {t('checkout.backToSession')}
         </Link>
         <div className="max-w-md"><PasskeyGate sessionId={session.id} onUnlocked={() => setUnlocked(true)} /></div>
@@ -255,7 +255,7 @@ export default function CheckoutPage() {
   return (
     <div className="bg-ink text-chalk">
       <div className="vsb-gutter border-b border-ink-600 py-3">
-        <Link to={`/sessions/${session.id}`} className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted hover:text-chalk">
+        <Link to={`/sessions/${session.id}`} className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-chalk">
           <ArrowLeft className="h-4 w-4" aria-hidden /> {t('checkout.backToSession')}
         </Link>
       </div>
@@ -272,7 +272,7 @@ export default function CheckoutPage() {
           {/* The game */}
           <section aria-labelledby="co-game">
             <h2 id="co-game" className="vsb-meta mb-3">{t('v2.checkout.yourGame')}</h2>
-            <p className="font-display text-3xl font-extrabold uppercase leading-none tracking-wide text-chalk sm:text-4xl">{session.title}</p>
+            <p className="font-display text-3xl font-bold leading-none text-chalk sm:text-4xl">{session.title}</p>
             <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-ink-600 pt-5 sm:grid-cols-4">
               <Fact label={t('sessionDetails.dateLabel')} value={formatDateLocale(session.session_date, i18n.language, 'medium')} />
               <Fact label={t('sessionDetails.timeLabel')} value={t('v2.session.timeRange', { start: formatTime(session.start_time), end: formatTime(session.end_time) })} />
@@ -283,7 +283,7 @@ export default function CheckoutPage() {
 
           {/* You */}
           <section aria-labelledby="co-player" className="border-t border-ink-600 pt-8">
-            <h2 id="co-player" className="mb-5 font-display text-2xl font-bold uppercase tracking-wide text-chalk">{t('checkout.playerDetails')}</h2>
+            <h2 id="co-player" className="mb-5 font-display text-2xl font-bold text-chalk">{t('checkout.playerDetails')}</h2>
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
                 <label htmlFor="co-name" className={labelClass}>{t('checkout.displayName')}</label>
@@ -306,7 +306,7 @@ export default function CheckoutPage() {
 
           {/* Friends */}
           <section aria-labelledby="co-friends" className="border-t border-ink-600 pt-8">
-            <h2 id="co-friends" className="font-display text-2xl font-bold uppercase tracking-wide text-chalk">{t('checkout.companionsTitle')}</h2>
+            <h2 id="co-friends" className="font-display text-2xl font-bold text-chalk">{t('checkout.companionsTitle')}</h2>
             <p className="mb-4 mt-1 text-sm text-slate-400">{t('checkout.companionsSubtitle')}</p>
             <div className="space-y-3">
               {companions.map((c, i) => c.kind === 'member' ? (
@@ -388,7 +388,7 @@ export default function CheckoutPage() {
               {session.price > 0 && (
                 <div className="flex items-baseline justify-between border-t border-ink-600 pt-3">
                   <dt className="font-semibold text-chalk">{t('bookingConfirmation.amountDue')}</dt>
-                  <dd className="font-display text-4xl font-extrabold text-chalk">{formatCurrency(session.price * totalPlayers)}</dd>
+                  <dd className="font-display text-4xl font-bold text-chalk">{formatCurrency(session.price * totalPlayers)}</dd>
                 </div>
               )}
             </dl>
@@ -406,7 +406,7 @@ export default function CheckoutPage() {
               </label>
             </div>
 
-            <button type="submit" disabled={submitting || !agreed} className="v2-btn-primary w-full !py-4 font-display text-lg uppercase tracking-wider">
+            <button type="submit" disabled={submitting || !agreed} className="v2-btn-primary w-full !py-4 text-base">
               {submitting && <Spinner className="h-5 w-5" />}
               {submitting ? t('checkout.lockingSlot') : totalPlayers > 1 ? t('checkout.lockSlotsButton', { count: totalPlayers }) : t('checkout.lockMySlot')}
             </button>
@@ -422,7 +422,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
       <dt className="vsb-meta mb-1">{label}</dt>
-      <dd className="font-display text-lg font-bold uppercase leading-tight tracking-wide text-chalk">{value}</dd>
+      <dd className="font-display text-lg font-bold leading-tight text-chalk">{value}</dd>
     </div>
   );
 }

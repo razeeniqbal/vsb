@@ -148,7 +148,7 @@ export default function ProfilePage() {
   const recent = (games || []).filter((g) => !g.is_guest && !isUpcoming(g) && gameState(g) !== 'cancelled').sort(byDateAsc).reverse().slice(0, 4);
   const saveBar = (
     <div className="flex flex-wrap gap-3 pt-2">
-      <button type="submit" disabled={saving} className="v2-btn-primary !px-6 font-display uppercase tracking-wider">
+      <button type="submit" disabled={saving} className="v2-btn-primary !px-6">
         {saving ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" aria-hidden />} {saving ? t('profile.saving') : t('profile.saveChanges')}
       </button>
       <button type="button" onClick={() => { setEditingProfile(false); setEditingAccount(false); }} className="v2-btn-secondary">{t('v2.myVsb.cancel')}</button>
@@ -164,7 +164,7 @@ export default function ProfilePage() {
             <PlayerCard name={displayName} position={profile.playing_position} skill={profile.skill_level}
               games={activity ? activity.games : null} tags={cardTags} artSrc={avatar?.image} />
             {!avatar ? (
-              <Link to="/profile/player" className="v2-btn-primary mt-4 w-full font-display uppercase tracking-wider">
+              <Link to="/profile/player" className="v2-btn-primary mt-4 w-full">
                 {t('v2.landing.createPlayer')} <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             ) : (
@@ -182,7 +182,7 @@ export default function ProfilePage() {
             <span className="vsb-watermark -top-[0.35em] right-0 hidden lg:block" aria-hidden>{profile.playing_position ? POSITION_ABBR[profile.playing_position] : 'VSB'}</span>
             <p className="vsb-meta relative mb-3">{t('v2.myVsb.meta')}</p>
             <h1 id="myvsb-name" className="vsb-display relative text-5xl sm:text-6xl lg:text-8xl xl:text-9xl">{displayName}</h1>
-            <p className="mt-3 font-display text-xl font-bold uppercase tracking-wider text-slate-200">
+            <p className="mt-3 font-display text-xl font-bold text-slate-200">
               {[profile.playing_position ? t(POSITION_KEY[profile.playing_position]) : t('v2.myVsb.noPosition'),
                 profile.skill_level ? t(SKILL_LEVEL_KEY[profile.skill_level]) : null].filter(Boolean).join(' · ')}
             </p>
@@ -223,8 +223,8 @@ export default function ProfilePage() {
                   loading="lazy" decoding="async" className="mt-6 h-44 w-auto sm:h-52" />
               )}
               <div className="py-8">
-                <p className="font-display text-3xl font-extrabold uppercase leading-none text-chalk">{t('v2.myVsb.noUpcoming')}</p>
-                <Link to="/sessions" className="v2-btn-primary mt-5 !px-6 font-display uppercase tracking-wider">{t('v2.landing.findGame')} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+                <p className="font-display text-3xl font-bold leading-none text-chalk">{t('v2.myVsb.noUpcoming')}</p>
+                <Link to="/sessions" className="v2-btn-primary mt-5 !px-6">{t('v2.landing.findGame')} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
               </div>
             </div>
           )}
@@ -241,7 +241,7 @@ export default function ProfilePage() {
               <p className="mb-6 text-slate-300">{t('v2.yourGame.intro')}</p>
               <YourGameForm value={gameDraft} onChange={setGameDraft} idPrefix="myvsb" />
               <div className="mt-6 flex flex-wrap gap-3">
-                <button type="button" onClick={handleSaveGame} disabled={savingGame} className="v2-btn-primary !px-6 font-display uppercase tracking-wider">
+                <button type="button" onClick={handleSaveGame} disabled={savingGame} className="v2-btn-primary !px-6">
                   {savingGame ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" aria-hidden />} {t('v2.yourGame.save')}
                 </button>
                 <button type="button" onClick={() => setEditingGame(false)} className="v2-btn-secondary">{t('v2.myVsb.cancel')}</button>
@@ -264,7 +264,7 @@ export default function ProfilePage() {
       <section aria-labelledby="recent-heading" className="vsb-gutter pb-14 lg:pb-20">
         <HubHeading id="recent-heading" action={recent.length > 0 && <Link to="/bookings?view=past" className="hub-link">{t('v2.myVsb.viewAllGames')} <ArrowRight className="h-4 w-4" aria-hidden /></Link>}>{t('v2.myVsb.recent')}</HubHeading>
         {games === null ? <ListSkeleton rows={3} /> : recent.length === 0 ? (
-          <p className="border-y border-ink-600 py-8 font-display text-2xl font-bold uppercase tracking-wide text-slate-300">{t('v2.myVsb.storyStarts')}</p>
+          <p className="border-y border-ink-600 py-8 font-display text-2xl font-bold text-slate-300">{t('v2.myVsb.storyStarts')}</p>
         ) : (
           <ol className="divide-y divide-ink-700 border-y border-ink-600">
             {recent.map((g) => {
@@ -272,8 +272,8 @@ export default function ProfilePage() {
               return (
                 <li key={g.id}>
                   <Link to={`/bookings/${g.id}`} className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-4 py-4 hover:bg-ink-850 sm:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,16rem)_8rem]">
-                    <span className="text-center font-display leading-none"><span className="block text-3xl font-extrabold text-chalk">{d.day}</span><span className="text-xs font-bold tracking-wider text-muted">{d.month}</span></span>
-                    <span className="min-w-0 truncate font-display text-xl font-bold uppercase tracking-wide text-chalk">{g.session.title}</span>
+                    <span className="text-center font-display leading-none"><span className="block text-3xl font-bold text-chalk">{d.day}</span><span className="text-xs font-bold text-muted">{d.month}</span></span>
+                    <span className="min-w-0 truncate font-display text-xl font-bold text-chalk">{g.session.title}</span>
                     <span className="hidden truncate text-sm text-muted sm:block">{g.session.venue_name}</span>
                     <span className="justify-self-end"><GameStateLabel state={gameState(g)} /></span>
                   </Link>
@@ -423,7 +423,7 @@ function HubHeading({ id, children, action, quiet = false }: { id: string; child
   const H = quiet ? 'h3' : 'h2';
   return (
     <div className={`flex flex-wrap items-end justify-between gap-x-4 gap-y-2 ${quiet ? 'mb-5' : 'mb-6'}`}>
-      <H id={id} className={quiet ? 'font-display text-2xl font-bold uppercase tracking-wide text-chalk' : 'vsb-display text-3xl sm:text-4xl'}>{children}</H>
+      <H id={id} className={quiet ? 'font-display text-2xl font-bold   text-chalk' : 'vsb-display text-3xl sm:text-4xl'}>{children}</H>
       {action}
     </div>
   );
@@ -433,7 +433,7 @@ function GameRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="grid grid-cols-[8rem_minmax(0,1fr)] items-baseline gap-4 py-3 sm:grid-cols-[10rem_minmax(0,1fr)]">
       <dt className="vsb-meta">{label}</dt>
-      <dd className="font-display text-xl font-bold uppercase tracking-wide text-chalk">{value}</dd>
+      <dd className="font-display text-xl font-bold text-chalk">{value}</dd>
     </div>
   );
 }
@@ -442,7 +442,7 @@ function BigStat({ label, value }: { label: string; value: number | undefined })
   return (
     <div className="flex flex-col-reverse">
       <dt className="vsb-meta mt-1">{label}</dt>
-      <dd className="font-display text-5xl font-extrabold leading-none text-chalk sm:text-6xl">{typeof value === 'number' ? String(value).padStart(2, '0') : '-'}</dd>
+      <dd className="font-display text-5xl font-bold leading-none text-chalk sm:text-6xl">{typeof value === 'number' ? String(value).padStart(2, '0') : '-'}</dd>
     </div>
   );
 }
@@ -462,18 +462,18 @@ function NextGame({ game, lang }: { game: MyGame; lang: string }) {
   const pending = game.booking_status === 'Pending Payment';
   return (
     <Link to={`/bookings/${game.id}`} className="group flex items-end gap-6 border-y border-ink-600 py-6 transition-colors hover:bg-ink-850 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vsb-400">
-      <p className="font-display uppercase leading-none" aria-hidden>
-        <span className="block text-sm font-bold tracking-[0.2em] text-vsb-300">{d.weekday}</span>
-        <span className="block text-6xl font-extrabold text-chalk sm:text-7xl">{String(d.day).padStart(2, '0')}</span>
-        <span className="block text-sm font-bold tracking-[0.2em] text-chalk">{d.month}</span>
+      <p className="font-display leading-none" aria-hidden>
+        <span className="block text-sm font-bold text-vsb-300">{d.weekday}</span>
+        <span className="block text-6xl font-bold text-chalk sm:text-7xl">{String(d.day).padStart(2, '0')}</span>
+        <span className="block text-sm font-bold text-chalk">{d.month}</span>
       </p>
       <div className="min-w-0 flex-1 pb-1">
-        <p className="font-display text-2xl font-extrabold uppercase leading-none tracking-wide text-chalk sm:text-3xl">{game.session.title}</p>
+        <p className="font-display text-2xl font-bold leading-none text-chalk sm:text-3xl">{game.session.title}</p>
         <p className="mt-2 text-slate-300">{t('v2.session.timeRange', { start: formatTime(game.session.start_time), end: formatTime(game.session.end_time) })}</p>
         <p className="text-slate-400">{[game.session.venue_name, game.session.court_number].filter(Boolean).join(' · ')}</p>
         <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
           <GameStateLabel state={pending ? 'awaiting-payment' : 'upcoming'} />
-          <span className="inline-flex items-center gap-1 font-display font-bold uppercase tracking-wider text-vsb-400 group-hover:text-vsb-300">{t('v2.myVsb.viewGame')} <ArrowRight className="h-4 w-4" aria-hidden /></span>
+          <span className="inline-flex items-center gap-1 font-display font-bold text-vsb-400 group-hover:text-vsb-300">{t('v2.myVsb.viewGame')} <ArrowRight className="h-4 w-4" aria-hidden /></span>
         </div>
       </div>
     </Link>

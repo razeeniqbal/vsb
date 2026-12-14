@@ -88,8 +88,8 @@ export function ReceiptUpload({ booking, session, profile, qrUrl: clubQrUrl, gro
             </span>
           </button>
           <div className="min-w-0">
-            <p className="font-display text-xl font-bold uppercase tracking-wide text-chalk"><span className="mr-2 text-vsb-500">01</span>{t('receipt.scanToPay')}</p>
-            <p className="mt-1 font-display text-3xl font-extrabold text-chalk">{formatCurrency(totalAmount)}</p>
+            <p className="font-display text-xl font-bold text-chalk"><span className="mr-2 text-vsb-500">01</span>{t('receipt.scanToPay')}</p>
+            <p className="mt-1 font-display text-3xl font-bold text-chalk">{formatCurrency(totalAmount)}</p>
             {organizer && (
               <div className="mt-2 text-sm">
                 <p className="text-slate-300">{t('v2.organizer.payTo', { name: organizer.name })}</p>
@@ -108,7 +108,7 @@ export function ReceiptUpload({ booking, session, profile, qrUrl: clubQrUrl, gro
       )}
 
       <div className="py-5">
-        <p className="font-display text-xl font-bold uppercase tracking-wide text-chalk">
+        <p className="font-display text-xl font-bold text-chalk">
           {session.price > 0 && qrUrl && <span className="mr-2 text-vsb-500">02</span>}{t('receipt.title')}
         </p>
         <p className="mb-4 mt-1 text-sm text-slate-400">{t('receipt.subtitle')}</p>

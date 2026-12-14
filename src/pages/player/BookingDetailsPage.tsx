@@ -255,7 +255,7 @@ export default function BookingDetailsPage() {
                   <PlayerAvatar name={bookingDisplayName(b, profile)} src={!b.is_guest ? myAvatar?.thumb : null} guest={b.is_guest && !b.guest_user_id} size="sm" />
                   <span className="truncate">{bookingDisplayName(b, profile)}</span>
                   <GenderBadge gender={b.is_guest ? b.guest_gender : profile?.gender} />
-                  {b.id === booking.id && <span className="font-display text-xs font-bold uppercase tracking-wider text-vsb-400">{t('v2.booking.thisTicket')}</span>}
+                  {b.id === booking.id && <span className="font-display text-xs font-bold text-vsb-400">{t('v2.booking.thisTicket')}</span>}
                 </span>
                 <StatusBadge status={b.booking_status} />
               </li>
@@ -320,7 +320,7 @@ export default function BookingDetailsPage() {
         <div className="flex justify-between py-3"><dt className="text-slate-400">{t('bookingDetails.sessionFee')}</dt><dd className="text-chalk">{formatCurrency(booking.payment_status !== 'Paid' ? session.price : booking.subtotal)}</dd></div>
         {booking.processing_fee > 0 && <div className="flex justify-between py-3"><dt className="text-slate-400">{t('bookingDetails.processingFee')}</dt><dd className="text-chalk">{formatCurrency(booking.processing_fee)}</dd></div>}
         {booking.discount_amount > 0 && <div className="flex justify-between py-3 text-green-400"><dt>{t('bookingDetails.discount')}</dt><dd>-{formatCurrency(booking.discount_amount)}</dd></div>}
-        <div className="flex items-baseline justify-between py-3"><dt className="font-semibold text-chalk">{t('bookingDetails.total')}</dt><dd className="font-display text-3xl font-extrabold text-chalk">{amount}</dd></div>
+        <div className="flex items-baseline justify-between py-3"><dt className="font-semibold text-chalk">{t('bookingDetails.total')}</dt><dd className="font-display text-3xl font-bold text-chalk">{amount}</dd></div>
         <div className="flex items-center justify-between py-3"><dt className="text-slate-400">{t('v2.booking.paymentStatus')}</dt><dd><PaymentStatusBadge status={booking.payment_status} /></dd></div>
       </dl>
       {payments.length > 0 && (
@@ -342,7 +342,7 @@ export default function BookingDetailsPage() {
   return (
     <div className="bg-ink text-chalk">
       <div className="vsb-gutter border-b border-ink-600 py-3">
-        <Link to="/bookings" className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted hover:text-chalk">
+        <Link to="/bookings" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-chalk">
           <ArrowLeft className="h-4 w-4" aria-hidden /> {t('v2.nav.myGames')}
         </Link>
       </div>
@@ -351,16 +351,16 @@ export default function BookingDetailsPage() {
       <section aria-labelledby="ticket-title" className="border-b border-ink-600 bg-ink-850">
         <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="vsb-gutter py-10 lg:py-14">
-            <p className={`font-display text-lg font-bold uppercase tracking-wider ${cancelled ? 'text-red-300' : awaitingConfirmation ? 'text-amber-300' : 'text-green-400'}`}>{headline}</p>
+            <p className={`font-display text-lg font-bold ${cancelled ? 'text-red-300' : awaitingConfirmation ? 'text-amber-300' : 'text-green-400'}`}>{headline}</p>
             <div className="mt-6 flex flex-wrap items-end gap-x-10 gap-y-6">
-              <p className="font-display uppercase leading-none" aria-hidden>
-                <span className="block text-xl font-bold tracking-[0.25em] text-vsb-300">{d.weekday}</span>
-                <span className="block text-8xl font-extrabold text-chalk lg:text-9xl">{String(d.day).padStart(2, '0')}</span>
-                <span className="block text-xl font-bold tracking-[0.25em] text-chalk">{d.month}</span>
+              <p className="font-display leading-none" aria-hidden>
+                <span className="block text-xl font-bold text-vsb-300">{d.weekday}</span>
+                <span className="block text-8xl font-bold text-chalk lg:text-9xl">{String(d.day).padStart(2, '0')}</span>
+                <span className="block text-xl font-bold text-chalk">{d.month}</span>
               </p>
               <div className="min-w-0 pb-1">
                 <h1 id="ticket-title" className="vsb-display break-words text-4xl sm:text-5xl lg:text-6xl">{session.title}</h1>
-                <p className="mt-3 font-display text-2xl font-bold uppercase tracking-wide text-chalk">
+                <p className="mt-3 font-display text-2xl font-bold text-chalk">
                   {t('v2.session.timeRange', { start: formatTime(session.start_time), end: formatTime(session.end_time) })}
                 </p>
                 <p className="mt-1 text-lg text-slate-300">{[session.venue_name, session.court_number].filter(Boolean).join(' · ')}</p>
@@ -374,8 +374,8 @@ export default function BookingDetailsPage() {
             <div className="flex items-center gap-4">
               <PlayerAvatar name={holder || '?'} src={!booking.is_guest || friendView ? myAvatar?.thumb : null} guest={booking.is_guest && !friendView} size="md" />
               <div className="min-w-0">
-                <p className="truncate font-display text-3xl font-extrabold uppercase leading-none text-chalk">{holder}</p>
-                <p className="mt-1 font-display text-sm font-bold uppercase tracking-wider text-slate-400">
+                <p className="truncate font-display text-3xl font-bold leading-none text-chalk">{holder}</p>
+                <p className="mt-1 font-display text-sm font-bold text-slate-400">
                   {holderPosition ? t(POSITION_KEY[holderPosition]) : booking.is_guest && !friendView ? t('v2.whosPlaying.guest') : t('v2.myVsb.noPosition')}
                 </p>
               </div>
@@ -385,7 +385,7 @@ export default function BookingDetailsPage() {
             <div className="flex flex-wrap items-end justify-between gap-4 border-t border-ink-600 pt-5">
               <div>
                 <p className="vsb-meta mb-1">{t('bookingConfirmation.bookingReference')}</p>
-                <p className="font-mono text-2xl font-bold tracking-wider text-chalk">{booking.booking_reference}</p>
+                <p className="font-mono text-2xl font-bold text-chalk">{booking.booking_reference}</p>
               </div>
               <StatusBadge status={booking.booking_status} />
             </div>
@@ -444,8 +444,8 @@ export default function BookingDetailsPage() {
           {/* Venue */}
           <section aria-labelledby="venue-heading">
             <h2 id="venue-heading" className="vsb-display mb-4 text-3xl">{t('v2.sessionDetails.venue')}</h2>
-            <p className="font-display text-2xl font-bold uppercase tracking-wide text-chalk">{session.venue_name}</p>
-            {session.court_number && <p className="font-display text-lg font-bold uppercase tracking-wider text-vsb-300">{session.court_number}</p>}
+            <p className="font-display text-2xl font-bold text-chalk">{session.venue_name}</p>
+            {session.court_number && <p className="font-display text-lg font-bold text-vsb-300">{session.court_number}</p>}
             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
               {session.maps_link && (
                 <a href={session.maps_link} target="_blank" rel="noopener noreferrer" className="hub-link"><MapPin className="h-4 w-4" aria-hidden /> {t('bookingDetails.viewOnMaps')}</a>
@@ -475,7 +475,7 @@ export default function BookingDetailsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4" onClick={() => setShowCancelDialog(false)}
           onKeyDown={(e) => { if (e.key === 'Escape') setShowCancelDialog(false); }}>
           <div role="dialog" aria-modal="true" aria-labelledby="cancel-title" className="w-full max-w-md border border-ink-600 bg-ink-800 p-6" onClick={(e) => e.stopPropagation()}>
-            <h3 id="cancel-title" className="font-display text-2xl font-extrabold uppercase text-chalk">{t('bookingDetails.cancelDialogTitle')}</h3>
+            <h3 id="cancel-title" className="font-display text-2xl font-bold text-chalk">{t('bookingDetails.cancelDialogTitle')}</h3>
             <p className="mt-2 text-sm text-slate-300">
               <Trans i18nKey="bookingDetails.cancelDialogDesc" components={{ strong: <strong /> }} />
             </p>

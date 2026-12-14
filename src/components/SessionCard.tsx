@@ -42,14 +42,14 @@ export function SessionCard({ session, to, roster, isPrivate }: SessionCardProps
         <div className="absolute inset-0 bg-ink/40" aria-hidden />
         <div className="relative flex h-full items-end justify-between p-4">
           <div className="leading-none">
-            <p className="font-display text-sm font-bold tracking-[0.2em] text-vsb-300">{d.weekday}</p>
-            <p className="font-display text-5xl font-extrabold text-chalk">{d.day}</p>
-            <p className="font-display text-sm font-bold tracking-[0.2em] text-chalk">{d.month}</p>
+            <p className="font-display text-sm font-bold text-vsb-300">{d.weekday}</p>
+            <p className="font-display text-5xl font-bold text-chalk">{d.day}</p>
+            <p className="font-display text-sm font-bold text-chalk">{d.month}</p>
           </div>
           <div className="flex flex-col items-end gap-1.5">
-            <span className={`v2-chip uppercase tracking-wider ${SKILL_LEVEL_STYLE[skill]}`}>{t(SKILL_LEVEL_KEY[skill])}</span>
+            <span className={`v2-chip ${SKILL_LEVEL_STYLE[skill]}`}>{t(SKILL_LEVEL_KEY[skill])}</span>
             {isPrivate && (
-              <span className="v2-chip bg-ink text-chalk uppercase tracking-wider"><Lock className="mr-1 h-3 w-3" aria-hidden />{t('v2.session.private')}</span>
+              <span className="v2-chip bg-ink text-chalk"><Lock className="mr-1 h-3 w-3" aria-hidden />{t('v2.session.private')}</span>
             )}
             <SessionStatusChip status={status} />
           </div>
@@ -57,7 +57,7 @@ export function SessionCard({ session, to, roster, isPrivate }: SessionCardProps
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-display text-2xl font-extrabold uppercase leading-tight tracking-wide text-chalk">{session.title}</h3>
+        <h3 className="font-display text-2xl font-bold leading-tight text-chalk">{session.title}</h3>
         <p className="mt-1 text-sm text-slate-300">
           {t('v2.session.timeRange', { start: formatTime(session.start_time), end: formatTime(session.end_time) })}
         </p>
@@ -87,10 +87,10 @@ export function SessionCard({ session, to, roster, isPrivate }: SessionCardProps
 
         <div className="mt-auto flex items-end justify-between pt-5">
           <p className="whitespace-nowrap text-chalk">
-            <span className="font-display text-3xl font-extrabold">{session.price > 0 ? formatCurrency(session.price).replace(/\.00$/, '') : 'TBC'}</span>
+            <span className="font-display text-3xl font-bold">{session.price > 0 ? formatCurrency(session.price).replace(/\.00$/, '') : 'TBC'}</span>
             <span className="ml-1 text-xs text-muted">{t('v2.session.perPlayer')}</span>
           </p>
-          <span className={`inline-flex items-center gap-1.5 font-display text-lg font-bold uppercase tracking-wider ${
+          <span className={`inline-flex items-center gap-1.5 font-display text-lg font-bold ${
             canBook ? 'text-vsb-400 group-hover:text-vsb-300' : 'text-muted'
           }`}>
             {canBook ? t('v2.session.join') : status === 'Fully Booked' ? t('sessions.waitlist') : t('sessions.view')}
