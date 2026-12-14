@@ -43,6 +43,24 @@ export async function reviewApplication(id: string, approve: boolean) {
   if (error) throw error;
 }
 
+// ------------------------------------------------------------------ hosts ---
+// A game's host is the organizer who owns it (sessions.created_by): players
+// pay the host's QR, and the host runs its bookings and payments. Admins
+// pick the host on the session form; "club" = no organizer, club QR.
+export interface HostOption { id: string; name: string; hasQr: boolean }
+
+export async function fetchHostOptions(): Promise<HostOption[]> {
+  const [{ data: people, error }, { data: payment }] = await Promise.all([
+    supabase.from('profiles').select('id, full_name, short_name').eq('role', 'organizer'),
+    supabase.from('organizer_payment_profiles').select('user_id, qr_path'),
+  ]);
+  if (error) throw error;
+  const withQr = new Set(((payment || []) as { user_id: string; qr_path: string | null }[]).filter((p) => p.qr_path).map((p) => p.user_id));
+  return ((people || []) as { id: string; full_name: string; short_name: string | null }[])
+    .map((p) => ({ id: p.id, name: p.short_name?.trim() || p.full_name, hasQr: withQr.has(p.id) }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 // -------------------------------------------------------- payment profile ---
 export async function fetchMyPaymentProfile(userId: string): Promise<OrganizerPaymentProfile | null> {
   const { data } = await supabase.from('organizer_payment_profiles').select('*').eq('user_id', userId).maybeSingle();

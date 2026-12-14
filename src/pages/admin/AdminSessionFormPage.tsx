@@ -11,6 +11,7 @@ import { Spinner } from '@/components/LoadingScreen';
 import { useConsoleScope } from '@/lib/consoleScope';
 import { StarterPicker } from '@/components/admin/StarterPicker';
 import { addStarters, type Starter } from '@/lib/starters';
+import { fetchHostOptions, type HostOption } from '@/lib/organizers';
 
 export default function AdminSessionFormPage() {
   const scope = useConsoleScope();
@@ -24,6 +25,20 @@ export default function AdminSessionFormPage() {
   const [saving, setSaving] = useState(false);
   const [showRecurring, setShowRecurring] = useState(false);
   const [starters, setStarters] = useState<Starter[]>([]);
+  // Host (admins only): '' = the club. See fetchHostOptions.
+  const canPickHost = !scope.ownerId && profile?.role === 'admin';
+  const [hosts, setHosts] = useState<HostOption[]>([]);
+  const [hostId, setHostId] = useState('');
+  const [originalOwner, setOriginalOwner] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!canPickHost) return;
+    fetchHostOptions().then(setHosts).catch(() => setHosts([]));
+  }, [canPickHost]);
+  useEffect(() => {
+    if (originalOwner && hosts.some((h) => h.id === originalOwner)) setHostId(originalOwner);
+  }, [hosts, originalOwner]);
+  const host = hosts.find((h) => h.id === hostId);
 
   const [form, setForm] = useState({
     title: '',
@@ -59,6 +74,7 @@ export default function AdminSessionFormPage() {
         if (data) {
           const s = data as Session;
           if (scope.ownerId && s.created_by !== scope.ownerId) { setNotYours(true); setLoading(false); return; }
+          setOriginalOwner(s.created_by);
           setForm({
             title: s.title,
             description: s.description || '',
@@ -169,6 +185,13 @@ export default function AdminSessionFormPage() {
       notes: form.notes || null,
     };
 
+    // Admins choose the host; organizers always host their own games.
+    // Choosing "Club" on an organizer's game hands it back to the club (this admin).
+    if (canPickHost) {
+      const owner = hostId || (isEdit && !hosts.some((h) => h.id === originalOwner) ? originalOwner : profile.id);
+      if (owner && (!isEdit || owner !== originalOwner)) sessionData.created_by = owner;
+    }
+
     if (isEdit) {
       const { error } = await supabase.from('sessions').update(sessionData).eq('id', id);
       if (error) { show(error.message, 'error'); setSaving(false); return; }
@@ -176,7 +199,7 @@ export default function AdminSessionFormPage() {
       if (pkError) { show(`Session updated, but the passkey failed to save: ${pkError}`, 'error'); setSaving(false); return; }
       show('Session updated', 'success');
     } else {
-      sessionData.created_by = profile.id;
+      sessionData.created_by ??= profile.id;
       const { data: created, error } = await supabase.from('sessions').insert(sessionData).select().single();
       if (error) { show(error.message, 'error'); setSaving(false); return; }
       const pkError = await savePasskey(created.id);
@@ -293,6 +316,24 @@ export default function AdminSessionFormPage() {
               <option value="Cancelled">Cancelled</option>
             </select>
           </div>
+
+          {canPickHost && (
+            <div>
+              <label htmlFor="session-host" className={labelClass}>Host</label>
+              <select id="session-host" className={inputClass} value={hostId} onChange={(e) => setHostId(e.target.value)}>
+                <option value="">Club (club QR)</option>
+                {hosts.map((h) => <option key={h.id} value={h.id}>{h.name}{h.hasQr ? '' : ' (no QR yet)'}</option>)}
+              </select>
+              <p className="text-xs text-slate-400 mt-1">
+                {host
+                  ? host.hasQr
+                    ? `Players pay ${host.name}'s QR. ${host.name} sees this game's bookings and confirms its payments.`
+                    : `${host.name} hasn't uploaded a payment QR yet, so players will see the club QR until they do.`
+                  : 'Players pay the club QR. To have an organizer run this game and collect payment, pick them here.'}
+                {!isEdit && recurring.enabled ? ' Repeats use the same host.' : ''}
+              </p>
+            </div>
+          )}
 
           <div>
             <label className={labelClass}>Passkey (optional)</label>
