@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, CreditCard, LayoutGrid, LogOut, Menu, QrCode, Settings, Ticket, Users, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, CalendarDays, CreditCard, LayoutGrid, LogOut, Menu, MessageSquare, QrCode, Settings, Ticket, Users, X, type LucideIcon } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { VsbLogo } from '@/components/VsbLogo';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
@@ -21,6 +21,7 @@ const GROUPS: { heading?: string; items: Item[] }[] = [
       { to: '/admin/sessions', label: 'Sessions', icon: CalendarDays },
       { to: '/admin/bookings', label: 'Bookings', icon: Ticket },
       { to: '/admin/payments', label: 'Payments', icon: CreditCard },
+      { to: '/admin/messages', label: 'Messages', icon: MessageSquare },
       { to: '/admin/players', label: 'Players', icon: Users },
     ],
   },
@@ -41,6 +42,7 @@ const ORGANIZER_GROUPS: { heading?: string; items: Item[] }[] = [
       { to: '/admin/sessions', label: 'Sessions', icon: CalendarDays },
       { to: '/admin/bookings', label: 'Bookings', icon: Ticket },
       { to: '/admin/payments', label: 'Payments', icon: CreditCard },
+      { to: '/admin/messages', label: 'Messages', icon: MessageSquare },
     ],
   },
   { heading: 'Setup', items: [{ to: '/admin/payment-qr', label: 'Payment QR', icon: QrCode }] },

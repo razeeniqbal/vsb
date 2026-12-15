@@ -95,7 +95,9 @@ export default function AdminSessionsPage() {
       cancellation_deadline: session.cancellation_deadline,
       status: session.status,
       notes: session.notes,
-      created_by: profile?.id,
+      // Same host as the original (organizer = created_by, admin = payee_id).
+      created_by: session.created_by ?? profile?.id,
+      ...(session.payee_id ? { payee_id: session.payee_id } : {}),
     });
     if (error) { show(error.message, 'error'); return; }
     show('Session duplicated for next week', 'success');

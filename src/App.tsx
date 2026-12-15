@@ -38,6 +38,7 @@ const AdminBookingsPage = lazy(() => import('@/pages/admin/AdminBookingsPage'));
 const AdminWaitingListPage = lazy(() => import('@/pages/admin/AdminWaitingListPage'));
 const AdminSettingsPage = lazy(() => import('@/pages/admin/AdminSettingsPage'));
 const AdminPaymentsPage = lazy(() => import('@/pages/admin/AdminPaymentsPage'));
+const AdminMessagesPage = lazy(() => import('@/pages/admin/AdminMessagesPage'));
 const AdminPlayersPage = lazy(() => import('@/pages/admin/AdminPlayersPage'));
 const OrganizerPaymentPage = lazy(() => import('@/pages/admin/OrganizerPaymentPage'));
 
@@ -90,6 +91,7 @@ function adminRoutes(base: string) {
       </Route>
       <Route path="bookings" element={<Lazy><AdminBookingsPage /></Lazy>} />
       <Route path="payments" element={<Lazy><AdminPaymentsPage /></Lazy>} />
+      <Route path="messages" element={<Lazy><AdminMessagesPage /></Lazy>} />
       <Route path="players" element={<AdminOnly><Lazy><AdminPlayersPage /></Lazy></AdminOnly>} />
       <Route path="settings" element={<AdminOnly><Lazy><AdminSettingsPage /></Lazy></AdminOnly>} />
       <Route path="payment-qr" element={<Lazy><OrganizerPaymentPage /></Lazy>} />
