@@ -12,6 +12,7 @@ import {
   slotOpenText, slotsLeftText, uniqueBookers, whatsappReminder,
 } from '@/lib/hostMessages';
 import { getReceiptSignedUrl } from '@/lib/receipts';
+import { useConsoleReceipts } from '@/lib/receiptWatch';
 import { buildRosterMessage, fetchSessionRoster } from '@/lib/sessions';
 import { AdminPageHeader, SectionTitle } from '@/components/admin/AdminUI';
 import { BookingDetailSheet } from '@/components/admin/BookingDetailSheet';
@@ -29,9 +30,12 @@ const MAX_MESSAGE = 500;
 
 const amountText = (b: AdminBooking) => (amountDue(b) > 0 ? formatPrice(amountDue(b)) : 'Price TBC');
 
+const receiptNote = (n: number) => (n > 0 ? ` (${n} ${n === 1 ? 'receipt' : 'receipts'})` : '');
+
 export default function AdminMessagesPage() {
   const scope = useConsoleScope();
   const { profile } = useAuth();
+  const { receipts, checkedAt, refresh } = useConsoleReceipts();
   const { show } = useToast();
   const [params, setParams] = useSearchParams();
   const [sessions, setSessions] = useState<AdminSession[] | null>(null);
@@ -56,25 +60,29 @@ export default function AdminMessagesPage() {
   const sessionId = session?.id;
   const currentId = useRef(sessionId);
   currentId.current = sessionId;
+  const edited = useRef(false); // group text changed by hand
 
-  const load = useCallback(async () => {
+  // quiet: a background refresh, which leaves the page alone if it fails
+  const load = useCallback(async (quiet = false) => {
     if (!session) return;
-    setFailed(false);
+    if (!quiet) setFailed(false);
     try {
       const [rows, players] = await Promise.all([fetchGameBookings(session.id), fetchSessionRoster(session.id)]);
       if (currentId.current !== session.id) return; // switched game meanwhile
       setBookings(rows);
       setRoster(buildRosterMessage(session, players));
     } catch {
-      if (currentId.current === session.id) setFailed(true);
+      if (!quiet && currentId.current === session.id) setFailed(true);
     }
   }, [session]);
 
-  useEffect(() => { setBookings(null); setRoster(''); setMessage(''); setConfirming(false); load(); }, [load]);
+  useEffect(() => { setBookings(null); setRoster(''); setMessage(''); setConfirming(false); edited.current = false; load(); }, [load]);
+  // Every time the console checks for receipts, bring this game up to date too.
+  useEffect(() => { if (checkedAt) load(true); }, [checkedAt, load]);
 
   const taken = bookings?.length ?? 0;
   useEffect(() => {
-    if (!session) return;
+    if (!session || edited.current) return; // don't overwrite the host's own edits
     setDraft(groupText === 'open' ? slotOpenText(session) : groupText === 'left' ? slotsLeftText(session, taken) : roster);
   }, [session, groupText, taken, roster]);
 
@@ -130,13 +138,13 @@ export default function AdminMessagesPage() {
 
       <label htmlFor="msg-game" className="mb-1.5 block text-sm font-medium text-slate-300">Game</label>
       <select id="msg-game" className="v2-input max-w-xl !py-2.5 !text-base" value={session.id} onChange={(e) => setParams({ game: e.target.value }, { replace: true })}>
-        {sessions.map((s) => <option key={s.id} value={s.id}>{formatDateShort(s.session_date)}, {formatTime(s.start_time)} · {s.title}</option>)}
+        {sessions.map((s) => <option key={s.id} value={s.id}>{formatDateShort(s.session_date)}, {formatTime(s.start_time)} · {s.title}{receiptNote(receipts.filter((r) => r.session_id === s.id).length)}</option>)}
       </select>
 
       {failed ? (
         <div className="py-12">
           <p className="text-slate-300">Couldn't load this game's bookings.</p>
-          <button onClick={load} className="adm-btn mt-3 min-h-[40px]">Try again</button>
+          <button onClick={() => load()} className="adm-btn mt-3 min-h-[40px]">Try again</button>
         </div>
       ) : !bookings ? (
         <div className="flex min-h-[30vh] items-center justify-center"><Spinner className="h-7 w-7 text-vsb-500" /></div>
@@ -227,10 +235,10 @@ export default function AdminMessagesPage() {
               <SectionTitle id="msg-group">Text for your group chat</SectionTitle>
               <div className="flex gap-5" role="group" aria-label="Which text">
                 {(Object.keys(GROUP_LABEL) as GroupText[]).map((g) => (
-                  <button key={g} onClick={() => setGroupText(g)} aria-pressed={groupText === g} className="vsb-tab py-2">{GROUP_LABEL[g]}</button>
+                  <button key={g} onClick={() => { edited.current = false; setGroupText(g); }} aria-pressed={groupText === g} className="vsb-tab py-2">{GROUP_LABEL[g]}</button>
                 ))}
               </div>
-              <textarea aria-label={`${GROUP_LABEL[groupText]} text`} rows={12} className="v2-input mt-3" value={draft} onChange={(e) => setDraft(e.target.value)} />
+              <textarea aria-label={`${GROUP_LABEL[groupText]} text`} rows={12} className="v2-input mt-3" value={draft} onChange={(e) => { edited.current = true; setDraft(e.target.value); }} />
               <div className="mt-3 flex flex-wrap gap-2">
                 <button onClick={copyDraft} className="adm-btn min-h-[40px]"><Copy className="h-4 w-4" aria-hidden /> Copy</button>
                 <a href={`https://wa.me/?text=${encodeURIComponent(draft)}`} target="_blank" rel="noopener noreferrer" className="adm-btn min-h-[40px]"><MessageCircle className="h-4 w-4" aria-hidden /> Share on WhatsApp</a>
@@ -240,7 +248,7 @@ export default function AdminMessagesPage() {
         </>
       )}
 
-      {selected && <BookingDetailSheet booking={selected} onClose={() => setSelected(null)} onChanged={load} />}
+      {selected && <BookingDetailSheet booking={selected} onClose={() => setSelected(null)} onChanged={() => { load(); refresh(); }} />}
     </div>
   );
 }
