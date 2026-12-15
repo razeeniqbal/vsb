@@ -16,6 +16,7 @@ import { useConsoleReceipts } from '@/lib/receiptWatch';
 import { buildRosterMessage, fetchSessionRoster } from '@/lib/sessions';
 import { AdminPageHeader, SectionTitle } from '@/components/admin/AdminUI';
 import { BookingDetailSheet } from '@/components/admin/BookingDetailSheet';
+import { PushToggle } from '@/components/PushToggle';
 import { Spinner } from '@/components/LoadingScreen';
 
 // Messages: run one game's communication from the web. Receipts to check, who
@@ -113,7 +114,17 @@ export default function AdminMessagesPage() {
   if (!sessions) return <div className="flex min-h-[60vh] items-center justify-center"><Spinner className="h-8 w-8 text-vsb-500" /></div>;
 
   const header = <AdminPageHeader meta={scope.isOrganizer ? 'My games' : 'Operations'} title="Messages" subtitle="Check receipts, chase payments and message players, one game at a time." />;
-  if (!session) return <div className="adm-page">{header}<p className="py-12 text-slate-400">No upcoming games. Create one to message its players.</p></div>;
+  const phone = (
+    <PushToggle host>
+      {(toggle) => (
+        <section className="mt-12 max-w-2xl" aria-labelledby="push-heading">
+          <SectionTitle id="push-heading">Phone notifications</SectionTitle>
+          {toggle}
+        </section>
+      )}
+    </PushToggle>
+  );
+  if (!session) return <div className="adm-page">{header}<p className="py-12 text-slate-400">No upcoming games. Create one to message its players.</p>{phone}</div>;
 
   const review = (bookings ?? []).filter(needsReview);
   const unpaid = (bookings ?? []).filter(owesPayment);
@@ -213,7 +224,7 @@ export default function AdminMessagesPage() {
               <label htmlFor="msg-text" className="mb-1.5 mt-4 block text-sm font-medium text-slate-300">Message</label>
               <textarea id="msg-text" rows={5} maxLength={MAX_MESSAGE} className="v2-input !text-base" value={message}
                 onChange={(e) => { setMessage(e.target.value); setConfirming(false); }} placeholder="e.g. We've moved to Court B. Same time." />
-              <p className="mt-1.5 text-sm text-muted">Shows under the bell in the app. Guests don't have one, so the person who booked them gets it.</p>
+              <p className="mt-1.5 text-sm text-muted">Shows under the bell in the app, and on the phones of players who turned notifications on. Guests don't have one, so the person who booked them gets it.</p>
               {confirming ? (
                 <div className="mt-4">
                   <p className="text-sm text-slate-200">Send this to {people}? You can't take it back.</p>
@@ -247,6 +258,8 @@ export default function AdminMessagesPage() {
           </div>
         </>
       )}
+
+      {phone}
 
       {selected && <BookingDetailSheet booking={selected} onClose={() => setSelected(null)} onChanged={() => { load(); refresh(); }} />}
     </div>

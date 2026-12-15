@@ -94,6 +94,13 @@ Two experiences, one design system:
   results at the dev-only `/__avatar-compare`. Name, stats and frame are drawn
   by `PlayerCard`. The OpenAI key lives only in Supabase Edge Function
   secrets (`OPENAI_API_KEY`).
+- **Phone notifications** (web push): write a row to `notifications` and the
+  database pushes it (trigger → `push-notify` function → `public/sw.js`); never
+  send push from the client. The switch is per device (`src/lib/push.ts`,
+  `PushToggle`) and hidden until `VITE_VAPID_PUBLIC_KEY` is set. `sw.js` has no
+  fetch handler on purpose, so it can't serve an old release. New host notice
+  types need `notificationPath` and the function's `path()` updated together;
+  a new kind of notice from organizers needs `guard_host_notification`.
 - **Full-width layout.** Player screens run edge to edge: sections use
   `.vsb-gutter` / `.vsb-section` (`padding-inline: clamp(20px, 3vw, 64px)`) and
   `FullWidthSection` / `SectionHeader` (src/components/layout/Section.tsx) —

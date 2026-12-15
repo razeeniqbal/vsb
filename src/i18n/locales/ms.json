@@ -584,6 +584,20 @@
       "notifications": "Notifikasi",
       "noNotifications": "Tiada yang baharu lagi."
     },
+    "push": {
+      "title": "Notifikasi telefon",
+      "body": "Dapatkan makluman di telefon atau komputer ini apabila bayaran disahkan, ada tempat kosong untuk anda, atau hos menghantar mesej.",
+      "bodyHost": "Dapatkan makluman di telefon atau komputer ini apabila ada yang menempah, menghantar resit atau membatalkan tempahan dalam permainan anda.",
+      "on": "Dihidupkan untuk peranti ini",
+      "off": "Dimatikan untuk peranti ini",
+      "ios": "Di iPhone, tambah VSB ke Skrin Utama dahulu: tekan Kongsi, kemudian Tambah ke Skrin Utama. Buka VSB dari situ dan hidupkan tetapan ini.",
+      "blocked": "Notifikasi VSB disekat pada peranti ini. Benarkan dalam tetapan pelayar atau telefon, kemudian kembali ke sini.",
+      "unsupported": "Pelayar ini tidak menyokong notifikasi. Buka VSB dalam Chrome atau Safari.",
+      "error": "Tetapan notifikasi tidak dapat diubah. Cuba lagi.",
+      "welcomeTitle": "Notifikasi dihidupkan",
+      "welcomeBody": "Berita tentang permainan anda akan dipaparkan di sini.",
+      "turnOn": "Hidupkan notifikasi telefon"
+    },
     "footer": {
       "tagline": "Lebih dari permainan.",
       "navLabel": "Pengaki"

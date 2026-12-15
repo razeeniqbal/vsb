@@ -17,6 +17,7 @@ import { fetchMyEntitlement, useMyAvatar, type Entitlement } from '@/lib/avatars
 import type { PlayingPosition, SkillLevel } from '@/types/database';
 import { vsbAssets } from '@/lib/vsbAssets';
 import { setShowInCommunity } from '@/lib/community';
+import { PushToggle } from '@/components/PushToggle';
 import { OrganizeSection } from '@/components/vsb/OrganizeSection';
 import { YourGameForm } from '@/components/vsb/YourGameForm';
 import { experienceKey, hasYourGame, playstyleKey, reasonKey, saveYourGame, vibeKey, yourGameOf, type YourGame } from '@/lib/yourGame';
@@ -358,6 +359,16 @@ export default function ProfilePage() {
         </div>
         <p className="mt-2 text-sm font-semibold text-muted" aria-live="polite">{profile.show_in_community ? t('v2.community.visibleOn') : t('v2.community.visibleOff')}</p>
       </section>
+
+      {/* ===== Phone notifications ===== */}
+      <PushToggle>
+        {(toggle) => (
+          <section id="notifications" aria-labelledby="push-heading" className="scroll-mt-16 border-t border-ink-600 py-10">
+            <HubHeading quiet id="push-heading">{t('v2.push.title')}</HubHeading>
+            {toggle}
+          </section>
+        )}
+      </PushToggle>
 
       {/* ===== Organize games ===== */}
       <OrganizeSection bare />

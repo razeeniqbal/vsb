@@ -584,6 +584,20 @@
       "notifications": "Notifications",
       "noNotifications": "Nothing new yet."
     },
+    "push": {
+      "title": "Phone notifications",
+      "body": "Get told on this phone or computer when a payment is confirmed, a place opens up for you, or your host sends a message.",
+      "bodyHost": "Get told on this phone or computer when someone books, sends a receipt or cancels in your games.",
+      "on": "On for this device",
+      "off": "Off for this device",
+      "ios": "On iPhone, add VSB to your Home Screen first: tap Share, then Add to Home Screen. Open VSB from there and turn this on.",
+      "blocked": "Notifications are blocked for VSB on this device. Allow them in your browser or phone settings, then come back.",
+      "unsupported": "This browser can't show notifications. Open VSB in Chrome or Safari instead.",
+      "error": "Couldn't change notifications. Try again.",
+      "welcomeTitle": "Notifications are on",
+      "welcomeBody": "News about your games will show up here.",
+      "turnOn": "Turn on phone notifications"
+    },
     "footer": {
       "tagline": "More than a game.",
       "navLabel": "Footer"

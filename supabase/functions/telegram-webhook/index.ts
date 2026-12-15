@@ -725,7 +725,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: booking, error: fetchError } = await supabase
     .from("bookings")
-    .select("id, booking_status, payment_status, total_amount, booking_group_id")
+    .select("id, user_id, booking_reference, booking_status, payment_status, total_amount, booking_group_id, session:sessions(title)")
     .eq("id", bookingId)
     .maybeSingle();
 
@@ -763,6 +763,17 @@ Deno.serve(async (req: Request) => {
     await supabase.from("bookings")
       .update({ booking_status: "Confirmed", payment_status: "Paid" })
       .in("id", party.map((b) => b.id));
+    // Same notice the console sends (confirmBooking); the database pushes it to their phone.
+    await supabase.from("notifications").insert({
+      user_id: booking.user_id,
+      booking_id: booking.id,
+      notification_type: "booking_confirmation",
+      title: "Booking Confirmed",
+      message: `Your booking ${booking.booking_reference} for "${(booking.session as unknown as { title: string } | null)?.title ?? "your game"}" is confirmed. See you on court!`,
+      delivery_channel: "in_app",
+      delivery_status: "Sent",
+      sent_at: new Date().toISOString(),
+    });
 
     await answerCallback("Approved ✅");
     await editMessage(`${originalText}\n\n✅ Approved by ${escapeHtml(actorName)}`);
