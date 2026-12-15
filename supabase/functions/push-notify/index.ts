@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { createECDH } from "node:crypto";
 import webpush from "npm:web-push@3.6.7";
 
 // Sends one in-app notification to the phones where that member turned
@@ -9,9 +10,9 @@ import webpush from "npm:web-push@3.6.7";
 // caller only says WHICH notification; who gets it and what it says come from the
 // database, and each one is pushed at most once (the row is claimed atomically).
 //
-// Secrets: VAPID_PUBLIC_KEY (same value as the site's VITE_VAPID_PUBLIC_KEY) and
-// VAPID_PRIVATE_KEY. Create a pair once with `npx web-push generate-vapid-keys`;
-// changing it later means everyone has to turn notifications on again.
+// Secret: VAPID_PRIVATE_KEY. Its public half is the site's VITE_VAPID_PUBLIC_KEY.
+// Create a pair once with `npx web-push generate-vapid-keys`; changing it later
+// means phones only get notifications again after VSB is next opened on them.
 
 const SITE_URL = (Deno.env.get("SITE_URL") ?? "https://vsb.madebyrazeen.com").replace(/\/$/, "");
 
@@ -35,9 +36,11 @@ Deno.serve(async (req: Request) => {
     const { notificationId } = await req.json();
     if (!notificationId || typeof notificationId !== "string") return json({ error: "notificationId is required" }, 400);
 
-    const publicKey = Deno.env.get("VAPID_PUBLIC_KEY");
-    const privateKey = Deno.env.get("VAPID_PRIVATE_KEY");
-    if (!publicKey || !privateKey) return json({ skipped: "push is not configured" });
+    const privateKey = Deno.env.get("VAPID_PRIVATE_KEY")?.trim();
+    if (!privateKey) return json({ skipped: "push is not configured" });
+    const pair = createECDH("prime256v1");
+    pair.setPrivateKey(privateKey, "base64url");
+    const publicKey = pair.getPublicKey("base64url");
 
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
