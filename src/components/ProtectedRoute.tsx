@@ -27,11 +27,3 @@ export function AdminOnly({ children }: { children: ReactNode }) {
   if (profile?.role === 'organizer') return <Navigate to="/admin/sessions" replace />;
   return <>{children}</>;
 }
-
-// Organizer-only console pages (payment QR).
-export function OrganizerOnly({ children }: { children: ReactNode }) {
-  const { profile, loading } = useAuth();
-  if (loading) return <LoadingScreen />;
-  if (profile?.role !== 'organizer') return <Navigate to="/admin" replace />;
-  return <>{children}</>;
-}

@@ -24,7 +24,13 @@ const GROUPS: { heading?: string; items: Item[] }[] = [
       { to: '/admin/players', label: 'Players', icon: Users },
     ],
   },
-  { heading: 'System', items: [{ to: '/admin/settings', label: 'Club Settings', icon: Settings }] },
+  {
+    heading: 'System',
+    items: [
+      { to: '/admin/settings', label: 'Club Settings', icon: Settings },
+      { to: '/admin/payment-qr', label: 'My payment QR', icon: QrCode },
+    ],
+  },
 ];
 
 // Organizers: their own games, the money for them, and where players pay.

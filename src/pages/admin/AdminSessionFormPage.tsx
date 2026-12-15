@@ -27,18 +27,23 @@ export default function AdminSessionFormPage() {
   const [starters, setStarters] = useState<Starter[]>([]);
   // Host (admins only): '' = the club. See fetchHostOptions.
   const canPickHost = !scope.ownerId && profile?.role === 'admin';
-  const [hosts, setHosts] = useState<HostOption[]>([]);
+  const [hosts, setHosts] = useState<HostOption[] | null>(null); // null until loaded
   const [hostId, setHostId] = useState('');
   const [originalOwner, setOriginalOwner] = useState<string | null>(null);
+  const [originalPayee, setOriginalPayee] = useState<string | null>(null);
 
   useEffect(() => {
     if (!canPickHost) return;
-    fetchHostOptions().then(setHosts).catch(() => setHosts([]));
+    fetchHostOptions().then(setHosts).catch(() => show("Couldn't load the host list. Reload to change the host.", 'error'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canPickHost]);
   useEffect(() => {
-    if (originalOwner && hosts.some((h) => h.id === originalOwner)) setHostId(originalOwner);
-  }, [hosts, originalOwner]);
-  const host = hosts.find((h) => h.id === hostId);
+    if (!hosts) return;
+    const current = hosts.find((h) => h.role === 'organizer' && h.id === originalOwner)
+      ?? hosts.find((h) => h.role === 'admin' && h.id === originalPayee);
+    if (current) setHostId(current.id);
+  }, [hosts, originalOwner, originalPayee]);
+  const host = hosts?.find((h) => h.id === hostId);
 
   const [form, setForm] = useState({
     title: '',
@@ -75,6 +80,7 @@ export default function AdminSessionFormPage() {
           const s = data as Session;
           if (scope.ownerId && s.created_by !== scope.ownerId) { setNotYours(true); setLoading(false); return; }
           setOriginalOwner(s.created_by);
+          setOriginalPayee(s.payee_id ?? null);
           setForm({
             title: s.title,
             description: s.description || '',
@@ -186,10 +192,14 @@ export default function AdminSessionFormPage() {
     };
 
     // Admins choose the host; organizers always host their own games.
-    // Choosing "Club" on an organizer's game hands it back to the club (this admin).
-    if (canPickHost) {
-      const owner = hostId || (isEdit && !hosts.some((h) => h.id === originalOwner) ? originalOwner : profile.id);
-      if (owner && (!isEdit || owner !== originalOwner)) sessionData.created_by = owner;
+    // An organizer host owns the game; an admin host is only its payee. Moving a
+    // game off an organizer hands it back to the club (this admin).
+    if (canPickHost && hosts) {
+      const ownedByOrganizer = hosts.some((h) => h.role === 'organizer' && h.id === originalOwner);
+      const owner = host?.role === 'organizer' ? host.id : isEdit && !ownedByOrganizer ? originalOwner : profile.id;
+      if (owner && owner !== originalOwner) sessionData.created_by = owner;
+      const payee = host?.role === 'admin' ? host.id : null;
+      if (payee !== originalPayee) sessionData.payee_id = payee;
     }
 
     if (isEdit) {
@@ -320,16 +330,23 @@ export default function AdminSessionFormPage() {
           {canPickHost && (
             <div>
               <label htmlFor="session-host" className={labelClass}>Host</label>
-              <select id="session-host" className={inputClass} value={hostId} onChange={(e) => setHostId(e.target.value)}>
+              <select id="session-host" className={inputClass} value={hostId} disabled={!hosts} onChange={(e) => setHostId(e.target.value)}>
                 <option value="">Club (club QR)</option>
-                {hosts.map((h) => <option key={h.id} value={h.id}>{h.name}{h.hasQr ? '' : ' (no QR yet)'}</option>)}
+                {([['admin', 'Admins'], ['organizer', 'Organizers']] as const).map(([role, label]) => {
+                  const group = hosts?.filter((h) => h.role === role) ?? [];
+                  return group.length > 0 && (
+                    <optgroup key={role} label={label}>
+                      {group.map((h) => <option key={h.id} value={h.id}>{h.name}{h.id === profile?.id ? ' (you)' : ''}{h.hasQr ? '' : ' (no QR yet)'}</option>)}
+                    </optgroup>
+                  );
+                })}
               </select>
               <p className="text-xs text-slate-400 mt-1">
                 {host
                   ? host.hasQr
-                    ? `Players pay ${host.name}'s QR. ${host.name} sees this game's bookings and confirms its payments.`
+                    ? `Players pay ${host.name}'s QR.${host.role === 'organizer' ? ` ${host.name} sees this game's bookings and confirms its payments.` : ''}`
                     : `${host.name} hasn't uploaded a payment QR yet, so players will see the club QR until they do.`
-                  : 'Players pay the club QR. To have an organizer run this game and collect payment, pick them here.'}
+                  : 'Players pay the club QR. To have an admin or organizer collect the payment instead, pick them here.'}
                 {!isEdit && recurring.enabled ? ' Repeats use the same host.' : ''}
               </p>
             </div>

@@ -765,7 +765,7 @@
       }
     },
     "organizer": {
-      "payTo": "Bayar kepada penganjur, {{name}}, untuk permainan ini.",
+      "payTo": "Bayar kepada {{name}} untuk permainan ini.",
       "title": "Anjur permainan",
       "intro": "Mahu menganjurkan permainan VSB sendiri? Penganjur mencipta sesi, mengesahkan bayaran dan mengurus senarai menunggu untuk permainan mereka, dan pemain membayar terus kepada mereka. Untuk menjadi penganjur, hubungi admin kelab.",
       "pendingTitle": "Permohonan dihantar",

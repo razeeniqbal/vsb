@@ -283,7 +283,7 @@ export default function AdminSettingsPage() {
             </div>
           </form>
 
-          <SettingsRow id="payment" title="Payment" desc="The QR players scan to pay after locking a slot (DuitNow or your bank's QR). Saves as soon as you upload.">
+          <SettingsRow id="payment" title="Club payment QR" desc="Used for every game without a host's own QR, and shared by all admins. Saves as soon as you upload.">
             <div className="flex flex-wrap items-end gap-6">
               {qrUrl ? (
                 <img src={qrUrl} alt="Current payment QR code" className="h-44 w-44 rounded-sm bg-white object-contain p-2" />

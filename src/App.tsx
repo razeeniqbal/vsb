@@ -5,7 +5,7 @@ import { ToastProvider } from '@/context/ToastContext';
 import { Navbar, PlayerTabBar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { LoadingScreen } from '@/components/LoadingScreen';
-import { ProtectedRoute, AdminRoute, AdminOnly, OrganizerOnly } from '@/components/ProtectedRoute';
+import { ProtectedRoute, AdminRoute, AdminOnly } from '@/components/ProtectedRoute';
 import { PublicOnlyRoute } from '@/components/PublicOnlyRoute';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { ScrollToTop } from '@/components/ScrollToTop';
@@ -92,7 +92,7 @@ function adminRoutes(base: string) {
       <Route path="payments" element={<Lazy><AdminPaymentsPage /></Lazy>} />
       <Route path="players" element={<AdminOnly><Lazy><AdminPlayersPage /></Lazy></AdminOnly>} />
       <Route path="settings" element={<AdminOnly><Lazy><AdminSettingsPage /></Lazy></AdminOnly>} />
-      <Route path="payment-qr" element={<OrganizerOnly><Lazy><OrganizerPaymentPage /></Lazy></OrganizerOnly>} />
+      <Route path="payment-qr" element={<Lazy><OrganizerPaymentPage /></Lazy>} />
       <Route path="*" element={<Navigate to={base} replace />} />
     </>
   );

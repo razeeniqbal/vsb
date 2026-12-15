@@ -765,7 +765,7 @@
       }
     },
     "organizer": {
-      "payTo": "Pay the organizer, {{name}}, for this game.",
+      "payTo": "Pay {{name}} for this game.",
       "title": "Organize games",
       "intro": "Want to run your own VSB games? Organizers create sessions, confirm payments and manage the waiting list for their own games, and players pay them directly. To become one, message a club admin.",
       "pendingTitle": "Application sent",
