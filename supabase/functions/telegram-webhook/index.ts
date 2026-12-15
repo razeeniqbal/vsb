@@ -166,9 +166,9 @@ function buildNotifyMessage(session: SessionRow, filledCount: number): string {
   const remaining = session.maximum_capacity - filledCount;
   const header = `${session.title.toUpperCase()} (${formatMalayDateLabel(session.session_date)})`;
   if (remaining <= 0) {
-    return `${header}\n\nUPDATE: SLOT DAH PENUH! 🏐\nTerima kasih semua yang dah daftar. Nak masuk waiting list, join di sini — kalau ada slot kosong, sistem akan masukkan anda secara automatik:\n${SITE_URL}/sessions/${session.id}`;
+    return `${header}\n\nUPDATE: SLOT DAH PENUH! 🏐\nTerima kasih semua yang dah daftar. Nak masuk waiting list, join di sini — kalau ada slot kosong, sistem akan masukkan anda secara automatik:\n${SITE_URL}/g/${session.id.slice(0, 8)}`;
   }
-  return `${header}\n\nUPDATE: SLOT TINGGAL LAGI ${remaining} ORANG\nMana yang belum bayar sila bayar & upload resit. Booking yang tak bayar dalam ${HOLD_HOURS} jam akan dibatalkan dan slot diberi kepada waiting list.\n\nBooking: ${SITE_URL}/sessions/${session.id}`;
+  return `${header}\n\nUPDATE: SLOT TINGGAL LAGI ${remaining} ORANG\nMana yang belum bayar sila bayar & upload resit. Booking yang tak bayar dalam ${HOLD_HOURS} jam akan dibatalkan dan slot diberi kepada waiting list.\n\nBooking: ${SITE_URL}/g/${session.id.slice(0, 8)}`;
 }
 
 // Initial "a new session is open for booking" announcement — distinct from
@@ -189,7 +189,7 @@ function buildSlotOpenMessage(session: SessionRow): string {
     `⏰: ${formatSlotTime(session.start_time)} - ${formatSlotTime(session.end_time)}`,
     `💵: ${priceLine}`,
     "",
-    `Booking: ${SITE_URL}/sessions/${session.id}`,
+    `Booking: ${SITE_URL}/g/${session.id.slice(0, 8)}`,
   ].join("\n");
 }
 

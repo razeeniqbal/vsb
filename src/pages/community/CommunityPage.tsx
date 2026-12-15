@@ -10,6 +10,7 @@ import { playstyleKey, type Playstyle } from '@/lib/yourGame';
 import type { PlayingPosition, SkillLevel } from '@/types/database';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { RosterSkeleton } from '@/components/vsb/Skeletons';
+import { sessionPath } from '@/lib/site';
 
 // Community: the club roster. Every tile is a real member (never illustration
 // characters standing in for people); the header lineup is decorative art.
@@ -164,7 +165,7 @@ function MemberTile({ p, lang }: { p: CommunityPlayer; lang: string }) {
             t('v2.community.since', { date: since })].filter(Boolean).join(' · ')}
         </p>
         {p.next_session_id && (
-          <Link to={`/sessions/${p.next_session_id}`} className="mt-2 inline-flex max-w-full items-center gap-1.5 text-sm font-semibold text-vsb-400 hover:text-vsb-300">
+          <Link to={sessionPath(p.next_session_id)} className="mt-2 inline-flex max-w-full items-center gap-1.5 text-sm font-semibold text-vsb-400 hover:text-vsb-300">
             <span className="truncate">{t('v2.community.next', { title: p.next_session_title, date: formatDateLocale(p.next_session_date!, lang, 'medium') })}</span>
             <ArrowRight className="h-4 w-4 flex-shrink-0" aria-hidden />
           </Link>

@@ -7,6 +7,7 @@ import { vsbAssets } from '@/lib/vsbAssets';
 import type { ClubSettings } from '@/types/database';
 import { SessionRow } from '@/components/vsb/SessionRow';
 import { FixtureSkeleton } from '@/components/vsb/Skeletons';
+import { sessionPath } from '@/lib/site';
 
 // SESSIONS: fixtures. Real upcoming games grouped by week (this week, next
 // week, later), each one a wide fixture row. Sessions are public or private,
@@ -122,7 +123,7 @@ export default function SessionsPage() {
                 <ul className="space-y-4">
                   {g.items.map((session) => (
                     <li key={session.id}>
-                      <SessionRow session={session} to={`/sessions/${session.id}`} roster={extras[session.id]?.roster} isPrivate={extras[session.id]?.isPrivate} />
+                      <SessionRow session={session} to={sessionPath(session.id)} roster={extras[session.id]?.roster} isPrivate={extras[session.id]?.isPrivate} />
                     </li>
                   ))}
                 </ul>

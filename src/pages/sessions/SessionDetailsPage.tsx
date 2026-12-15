@@ -9,11 +9,13 @@ import { useAuth } from '@/context/AuthContext';
 import { SessionSkeleton } from '@/components/vsb/Skeletons';
 import { SessionDetailsView } from '@/components/vsb/SessionDetailsView';
 import type { ClubSettings, WaitingListEntry } from '@/types/database';
+import { sessionCodeRange } from '@/lib/site';
 
 // Data + behaviour for a session page. Presentation lives in SessionDetailsView.
 export default function SessionDetailsPage() {
   const { t } = useTranslation();
-  const { id } = useParams<{ id: string }>();
+  // /g/:code (short link) or /sessions/:id (older links)
+  const { id: longId, code } = useParams<{ id: string; code: string }>();
   const navigate = useNavigate();
   const { show } = useToast();
   const { profile } = useAuth();
@@ -28,14 +30,20 @@ export default function SessionDetailsPage() {
 
   useEffect(() => {
     fetchClubSettings().then(setSettings);
-    if (!id || !profile) return;
+    if (!(longId || code) || !profile) return;
     (async () => {
-      const { data, error } = await supabase.from('sessions').select('*').eq('id', id).maybeSingle();
+      const range = code ? sessionCodeRange(code) : null;
+      const query = supabase.from('sessions').select('*');
+      // maybeSingle() errors if two games ever share a code, so we never show the wrong one.
+      const { data, error } = code && !range
+        ? { data: null, error: null }
+        : await (range ? query.gte('id', range[0]).lte('id', range[1]) : query.eq('id', longId!)).maybeSingle();
       if (error || !data) {
         show(t('sessionDetails.sessionNotFound'), 'error');
         navigate('/sessions');
         return;
       }
+      const id: string = data.id;
       const { data: count } = await supabase.rpc('confirmed_booking_count', { p_session_id: id });
       setSession({ ...data, confirmed_count: (count as number) || 0 } as SessionWithCount);
       setPlayers(await fetchCourtRoster(id));
@@ -59,7 +67,7 @@ export default function SessionDetailsPage() {
     })();
     // reload only when the session id or profile changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, profile]);
+  }, [longId, code, profile]);
 
   async function handleJoinWaitlist() {
     if (!session) return;

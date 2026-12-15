@@ -20,6 +20,7 @@ import { ACTIVE_BOOKING_STATUSES, MAX_COMPANIONS } from '@/lib/bookingRules';
 import type { Booking, Session, Payment, ClubSettings } from '@/types/database';
 import { MemberPicker } from '@/components/vsb/MemberPicker';
 import type { CommunityPlayer } from '@/lib/community';
+import { sessionPath } from '@/lib/site';
 
 // BOOKING DETAILS: my game ticket. The top is the ticket itself (game, date,
 // venue, who holds the place, status, reference); below it, what still needs
@@ -450,7 +451,7 @@ export default function BookingDetailsPage() {
               {session.maps_link && (
                 <a href={session.maps_link} target="_blank" rel="noopener noreferrer" className="hub-link"><MapPin className="h-4 w-4" aria-hidden /> {t('bookingDetails.viewOnMaps')}</a>
               )}
-              <Link to={`/sessions/${session.id}`} className="hub-link">{t('v2.booking.viewSession')} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+              <Link to={sessionPath(session.id)} className="hub-link">{t('v2.booking.viewSession')} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
             </div>
           </section>
 

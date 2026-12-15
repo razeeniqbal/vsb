@@ -13,6 +13,7 @@ import { CourtLines } from '@/components/vsb/CourtLines';
 import { FullWidthSection, SectionHeader } from '@/components/layout/Section';
 import { MemberShortcuts } from '@/components/vsb/MemberShortcuts';
 import { srcSet, vsbAssets } from '@/lib/vsbAssets';
+import { sessionPath } from '@/lib/site';
 
 // Illustrative VSB characters (production art, via the asset registry). They
 // show the community's variety — never shown as, or in place of, real members.
@@ -47,7 +48,7 @@ export default function LandingPage() {
   }, [profile, openIds]);
 
   const findGameTo = profile ? '/sessions' : '/register';
-  const whosPlayingTo = profile ? (featured[0] ? `/sessions/${featured[0].id}` : '/sessions') : '/register';
+  const whosPlayingTo = profile ? (featured[0] ? sessionPath(featured[0].id) : '/sessions') : '/register';
 
   const steps = [
     { title: t('v2.landing.step1Title'), desc: t('v2.landing.step1Desc') },
@@ -156,7 +157,7 @@ export default function LandingPage() {
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
               {featured.map((s) => (
-                <SessionCard key={s.id} session={s} to={profile ? `/sessions/${s.id}` : '/register'}
+                <SessionCard key={s.id} session={s} to={profile ? sessionPath(s.id) : '/register'}
                   roster={extras[s.id]?.roster} isPrivate={extras[s.id]?.isPrivate} />
               ))}
             </div>

@@ -20,6 +20,7 @@ import { TicketSkeleton } from '@/components/vsb/Skeletons';
 import { useMyAvatar } from '@/lib/avatars';
 import { useSessionPayee } from '@/lib/organizers';
 import { fetchClubSettings } from '@/lib/settings';
+import { sessionPath } from '@/lib/site';
 
 // A friend is either a registered VSB member (memberId) or a typed-in guest.
 interface Companion {
@@ -130,7 +131,7 @@ export default function CheckoutPage() {
     if (totalSlotsRequested > available) {
       show(available <= 0 ? t('checkout.errorFullyBooked') : t('checkout.errorNotEnoughSlots', { available }), 'error');
       setSubmitting(false);
-      if (available <= 0) navigate(`/sessions/${session.id}`);
+      if (available <= 0) navigate(sessionPath(session.id));
       return;
     }
 
@@ -147,7 +148,7 @@ export default function CheckoutPage() {
     if (existing) {
       show(t('checkout.errorAlreadyBooked'), 'error');
       setSubmitting(false);
-      navigate(`/sessions/${session.id}`);
+      navigate(sessionPath(session.id));
       return;
     }
 
@@ -234,7 +235,7 @@ export default function CheckoutPage() {
   if (needsPasskey && !unlocked) {
     return (
       <div className="vsb-gutter py-10">
-        <Link to={`/sessions/${session.id}`} className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-chalk">
+        <Link to={sessionPath(session.id)} className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-chalk">
           <ArrowLeft className="h-4 w-4" aria-hidden /> {t('checkout.backToSession')}
         </Link>
         <div className="max-w-md"><PasskeyGate sessionId={session.id} onUnlocked={() => setUnlocked(true)} /></div>
@@ -255,7 +256,7 @@ export default function CheckoutPage() {
   return (
     <div className="bg-ink text-chalk">
       <div className="vsb-gutter border-b border-ink-600 py-3">
-        <Link to={`/sessions/${session.id}`} className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-chalk">
+        <Link to={sessionPath(session.id)} className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-chalk">
           <ArrowLeft className="h-4 w-4" aria-hidden /> {t('checkout.backToSession')}
         </Link>
       </div>
