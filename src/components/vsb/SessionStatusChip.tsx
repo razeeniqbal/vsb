@@ -18,5 +18,5 @@ const STYLE: Record<Status, string> = {
 export function SessionStatusChip({ status }: { status: Status }) {
   const { t } = useTranslation();
   if (status === 'Available') return null;
-  return <span className={`v2-chip font-bold uppercase tracking-wider ${STYLE[status]}`}>{t(SESSION_STATUS_KEY[status] || status)}</span>;
+  return <span className={`v2-chip font-bold ${STYLE[status]}`}>{t(SESSION_STATUS_KEY[status] || status)}</span>;
 }

@@ -4,7 +4,7 @@ export function LanguageSwitcher({ className = '' }: { className?: string }) {
   const { i18n, t } = useTranslation();
 
   return (
-    <div role="group" aria-label={t('v2.nav.language')} className={`inline-flex items-center gap-2 text-xs font-bold tracking-wider ${className}`}>
+    <div role="group" aria-label={t('v2.nav.language')} className={`inline-flex items-center gap-2 text-xs font-bold ${className}`}>
       {(['en', 'ms'] as const).map((lng, i) => (
         <span key={lng} className="flex items-center gap-2">
           {i > 0 && <span className="h-3 w-px bg-ink-500" aria-hidden />}

@@ -54,7 +54,7 @@ Deno.serve(async (req: Request) => {
       `UPDATE: ${name} dah naik dari waiting list! 🎉\n` +
       `${name}, sila bayar RM${Number(booking.total_amount).toFixed(2)} & upload resit dalam ${HOLD_HOURS} jam. ` +
       `Kalau tak, slot akan diberi kepada orang seterusnya dalam waiting list.\n\n` +
-      `Booking: ${SITE_URL}/sessions/${session.id}`;
+      `Booking: ${SITE_URL}/g/${session.id.slice(0, 8)}`;
 
     const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
     const chatId = Deno.env.get("TELEGRAM_CHAT_ID");

@@ -53,9 +53,9 @@ export default function MyBookingsPage() {
             <h1 className="vsb-display text-[clamp(3rem,7vw,6rem)]">{t('v2.games.title')}</h1>
           </div>
           {games && (
-            <dl className="flex gap-10 font-display uppercase leading-none">
-              <div className="flex flex-col-reverse"><dt className="mt-1 text-sm font-bold tracking-[0.2em] text-muted">{t('v2.myVsb.statUpcoming')}</dt><dd className="text-5xl font-extrabold">{String(upcoming.length).padStart(2, '0')}</dd></div>
-              <div className="flex flex-col-reverse"><dt className="mt-1 text-sm font-bold tracking-[0.2em] text-muted">{t('v2.games.state.played')}</dt><dd className="text-5xl font-extrabold">{String(playedCount).padStart(2, '0')}</dd></div>
+            <dl className="flex gap-10 font-display leading-none">
+              <div className="flex flex-col-reverse"><dt className="mt-1 text-sm font-bold text-muted">{t('v2.myVsb.statUpcoming')}</dt><dd className="text-5xl font-bold">{String(upcoming.length).padStart(2, '0')}</dd></div>
+              <div className="flex flex-col-reverse"><dt className="mt-1 text-sm font-bold text-muted">{t('v2.games.state.played')}</dt><dd className="text-5xl font-bold">{String(playedCount).padStart(2, '0')}</dd></div>
             </dl>
           )}
         </div>
@@ -66,8 +66,8 @@ export default function MyBookingsPage() {
       ) : games.length === 0 ? (
         <section className="vsb-gutter py-14">
           <div className="border-y border-ink-600 py-12">
-            <p className="font-display text-4xl font-extrabold uppercase leading-none text-chalk">{t('v2.myVsb.storyStarts')}</p>
-            <Link to="/sessions" className="v2-btn-primary mt-6 font-display uppercase tracking-wider">{t('v2.landing.findGame')} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+            <p className="font-display text-4xl font-bold leading-none text-chalk">{t('v2.myVsb.storyStarts')}</p>
+            <Link to="/sessions" className="v2-btn-primary mt-6">{t('v2.landing.findGame')} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
         </section>
       ) : (
@@ -77,7 +77,7 @@ export default function MyBookingsPage() {
             <h2 id="upcoming-heading" className="vsb-display mb-6 text-3xl sm:text-4xl">{t('v2.games.upcoming')}</h2>
             {upcoming.length === 0 ? (
               <div className="flex flex-wrap items-center justify-between gap-4 border-y border-ink-600 py-8">
-                <p className="font-display text-2xl font-bold uppercase text-chalk">{t('v2.myVsb.noUpcoming')}</p>
+                <p className="font-display text-2xl font-bold text-chalk">{t('v2.myVsb.noUpcoming')}</p>
                 <Link to="/sessions" className="hub-link">{t('v2.landing.findGame')} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
               </div>
             ) : (
@@ -105,7 +105,7 @@ export default function MyBookingsPage() {
               </div>
             </div>
             {past.length === 0 ? (
-              <p className="border-y border-ink-600 py-8 font-display text-2xl font-bold uppercase tracking-wide text-slate-300">
+              <p className="border-y border-ink-600 py-8 font-display text-2xl font-bold text-slate-300">
                 {q ? t('v2.games.noMatch') : t('v2.myVsb.storyStarts')}
               </p>
             ) : (
@@ -137,9 +137,9 @@ function Timeline({ games, lang, withYears = false }: { games: MyGame[]; lang: s
       {groups.map((grp, i) => (
         <div key={grp.key}>
           {withYears && (i === 0 || groups[i - 1].year !== grp.year) && (
-            <p className="mb-4 font-display text-6xl font-extrabold leading-none text-chalk/90">{grp.year}</p>
+            <p className="mb-4 font-display text-6xl font-bold leading-none text-chalk/90">{grp.year}</p>
           )}
-          <h3 className="flex items-center gap-4 font-display text-sm font-bold uppercase tracking-[0.25em] text-muted">
+          <h3 className="flex items-center gap-4 font-display text-sm font-bold text-muted">
             {grp.month}{!withYears && ` ${grp.year}`}
             <span className="h-px flex-1 bg-ink-600" aria-hidden />
           </h3>
@@ -159,19 +159,19 @@ function GameRow({ game: g, lang }: { game: MyGame; lang: string }) {
   return (
     <li>
       <Link to={`/bookings/${g.id}`} className="group grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-4 py-4 hover:bg-ink-850 sm:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,12rem)_11.5rem_1.25rem]">
-        <span className="text-center font-display uppercase leading-none">
-          <span className="block text-3xl font-extrabold text-chalk">{String(d.day).padStart(2, '0')}</span>
-          <span className="text-xs font-bold tracking-wider text-muted">{d.weekday}</span>
+        <span className="text-center font-display leading-none">
+          <span className="block text-3xl font-bold text-chalk">{String(d.day).padStart(2, '0')}</span>
+          <span className="text-xs font-bold text-muted">{d.weekday}</span>
         </span>
         <span className="min-w-0">
-          <span className="block truncate font-display text-xl font-bold uppercase tracking-wide text-chalk">{g.session.title}</span>
+          <span className="block truncate font-display text-xl font-bold text-chalk">{g.session.title}</span>
           <span className="block truncate text-sm text-muted">
             {formatTime(g.session.start_time)} · {g.session.venue_name}
             {g.is_guest && g.guest_name && <> · {t('myBookings.bookingFor', { name: g.guest_name })}</>}
             {g.booked_by_friend && <> · {t('v2.games.friendBooked')}</>}
           </span>
         </span>
-        <span className="hidden truncate font-display text-sm font-bold uppercase tracking-wider text-slate-400 sm:block">{t(SKILL_LEVEL_KEY[level])}</span>
+        <span className="hidden truncate font-display text-sm font-bold text-slate-400 sm:block">{t(SKILL_LEVEL_KEY[level])}</span>
         <span className="justify-self-end sm:justify-self-start"><GameStateLabel state={gameState(g)} /></span>
         <ArrowRight className="hidden h-5 w-5 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-chalk sm:block" aria-hidden />
       </Link>
@@ -187,21 +187,21 @@ function FeaturedGame({ game, lang }: { game: MyGame; lang: string }) {
   const amount = game.payment_status !== 'Paid' ? game.session.price : game.total_amount;
   return (
     <Link to={`/bookings/${game.id}`} className="group grid grid-cols-[auto_minmax(0,1fr)] items-end gap-x-6 gap-y-4 border-y border-ink-600 py-6 transition-colors hover:bg-ink-850 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vsb-400 sm:gap-x-10 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
-      <p className="font-display uppercase leading-none" aria-hidden>
-        <span className="block text-base font-bold tracking-[0.25em] text-vsb-300">{d.weekday}</span>
-        <span className="block text-7xl font-extrabold text-chalk sm:text-8xl">{String(d.day).padStart(2, '0')}</span>
-        <span className="block text-base font-bold tracking-[0.25em] text-chalk">{d.month}</span>
+      <p className="font-display leading-none" aria-hidden>
+        <span className="block text-base font-bold text-vsb-300">{d.weekday}</span>
+        <span className="block text-7xl font-bold text-chalk sm:text-8xl">{String(d.day).padStart(2, '0')}</span>
+        <span className="block text-base font-bold text-chalk">{d.month}</span>
       </p>
       <div className="min-w-0 pb-1">
         <p className="vsb-meta mb-2">{t('v2.myVsb.nextOnCourt')}</p>
-        <p className="font-display text-3xl font-extrabold uppercase leading-none tracking-wide text-chalk sm:text-4xl">{game.session.title}</p>
+        <p className="font-display text-3xl font-bold leading-none text-chalk sm:text-4xl">{game.session.title}</p>
         <p className="mt-2 text-lg text-slate-300">{t('v2.session.timeRange', { start: formatTime(game.session.start_time), end: formatTime(game.session.end_time) })}</p>
         <p className="text-slate-400">{[game.session.venue_name, game.session.court_number].filter(Boolean).join(' · ')}</p>
         {pending && <p className="mt-3 text-sm text-amber-300">{t('v2.games.payHint', { amount: amount > 0 ? formatCurrency(amount) : 'TBC' })}</p>}
       </div>
       <div className="col-span-2 flex flex-wrap items-center gap-x-6 gap-y-2 pb-1 lg:col-span-1 lg:flex-col lg:items-end">
         <GameStateLabel state={pending ? 'awaiting-payment' : 'upcoming'} />
-        <span className="inline-flex items-center gap-1.5 font-display text-lg font-bold uppercase tracking-wider text-vsb-400 group-hover:text-vsb-300">
+        <span className="inline-flex items-center gap-1.5 font-display text-lg font-bold text-vsb-400 group-hover:text-vsb-300">
           {t('v2.myVsb.viewGame')} <ArrowRight className="h-5 w-5" aria-hidden />
         </span>
       </div>

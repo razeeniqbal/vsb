@@ -14,7 +14,7 @@ export function GameStateLabel({ state }: { state: GameState }) {
   const { t } = useTranslation();
   const s = STYLE[state];
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap font-display text-sm font-bold uppercase tracking-wider ${s.text}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap font-display text-sm font-bold ${s.text}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} aria-hidden />
       {t(s.key)}
     </span>

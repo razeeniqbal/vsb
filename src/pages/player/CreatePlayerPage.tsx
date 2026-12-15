@@ -178,7 +178,7 @@ export default function CreatePlayerPage() {
   return (
     <div className="bg-ink text-chalk">
       <div className="vsb-gutter border-b border-ink-600 py-3">
-        <Link to="/profile" className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted hover:text-chalk">
+        <Link to="/profile" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-chalk">
           <ArrowLeft className="h-4 w-4" aria-hidden /> {t('v2.myVsb.meta')}
         </Link>
       </div>
@@ -191,7 +191,7 @@ export default function CreatePlayerPage() {
           <ol className="mt-8 flex flex-wrap gap-x-6 gap-y-2" aria-label={t('v2.create.progress')}>
             {steps.map((s, i) => (
               <li key={s} aria-current={stepIndex === i + 1 ? 'step' : undefined}
-                className={`font-display text-sm font-bold uppercase tracking-wider ${stepIndex === i + 1 ? 'text-chalk' : stepIndex > i + 1 ? 'text-vsb-300' : 'text-muted'}`}>
+                className={`font-display text-sm font-bold ${stepIndex === i + 1 ? 'text-chalk' : stepIndex > i + 1 ? 'text-vsb-300' : 'text-muted'}`}>
                 <span className="mr-2 text-vsb-500">{String(i + 1).padStart(2, '0')}</span>{s}
               </li>
             ))}
@@ -208,7 +208,7 @@ export default function CreatePlayerPage() {
                   <li className="flex gap-3"><span className="mt-2.5 h-0.5 w-3 flex-shrink-0 bg-vsb-500" aria-hidden />{t('v2.create.tip3')}</li>
                 </ul>
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" id="photo-input" onChange={(e) => onFile(e.target.files?.[0])} />
-                <label htmlFor="photo-input" className="v2-btn-primary cursor-pointer !px-6 !py-3 font-display uppercase tracking-wider">
+                <label htmlFor="photo-input" className="v2-btn-primary cursor-pointer !px-6 !py-3">
                   <ImagePlus className="h-5 w-5" aria-hidden /> {t('v2.create.choosePhoto')}
                 </label>
                 <p className="text-xs text-muted">{t('v2.create.privacy')}</p>
@@ -238,7 +238,7 @@ export default function CreatePlayerPage() {
                   <input type="range" min={1} max={3} step={0.01} value={zoom} onChange={(e) => onZoom(Number(e.target.value))} className="flex-1 accent-[#168BFF]" />
                 </label>
                 <div className="flex flex-wrap gap-3">
-                  <button onClick={finishCrop} className="v2-btn-primary font-display uppercase tracking-wider">{t('v2.create.useThisCrop')} <ArrowRight className="h-4 w-4" aria-hidden /></button>
+                  <button onClick={finishCrop} className="v2-btn-primary">{t('v2.create.useThisCrop')} <ArrowRight className="h-4 w-4" aria-hidden /></button>
                   <button onClick={() => fileRef.current?.click()} className="v2-btn-secondary">{t('v2.create.differentPhoto')}</button>
                   <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
                 </div>
@@ -267,7 +267,7 @@ export default function CreatePlayerPage() {
                     <>
                       {isFirst && <p className="border-t border-ink-600 pt-4 text-slate-300">{t('v2.create.firstFree')}</p>}
                       <div className="flex flex-wrap gap-3">
-                        <button onClick={() => setStep('pose')} disabled={!entitlement} className="v2-btn-primary !px-6 !py-3 font-display uppercase tracking-wider">
+                        <button onClick={() => setStep('pose')} disabled={!entitlement} className="v2-btn-primary !px-6 !py-3">
                           {t('v2.create.continue')} <ArrowRight className="h-4 w-4" aria-hidden />
                         </button>
                         <button onClick={() => setStep('crop')} className="v2-btn-secondary"><RotateCcw className="h-4 w-4" aria-hidden /> {t('v2.create.recrop')}</button>
@@ -281,7 +281,7 @@ export default function CreatePlayerPage() {
             {/* 04 — Your pose (optional) */}
             {step === 'pose' && (
               <div className="max-w-3xl">
-                <p className="font-display text-3xl font-extrabold uppercase text-chalk">{t('v2.pose.title')}</p>
+                <p className="font-display text-3xl font-bold text-chalk">{t('v2.pose.title')}</p>
                 <p className="mt-2 text-slate-300">{t('v2.pose.intro')}</p>
                 <div role="radiogroup" aria-label={t('v2.pose.title')} className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-6">
                   {POSES.map((p) => (
@@ -290,7 +290,7 @@ export default function CreatePlayerPage() {
                       <input type="radio" name="player-pose" value={p} checked={pose === p} onChange={() => setPose(p)} className="sr-only" />
                       {pose === p && <Check className="absolute right-1.5 top-1.5 h-4 w-4 text-vsb-300" aria-hidden />}
                       <PoseIcon pose={p} className="h-20 w-auto" />
-                      <span className="mt-2 font-display text-sm font-bold uppercase tracking-wider">{t(poseKey(p))}</span>
+                      <span className="mt-2 font-display text-sm font-bold">{t(poseKey(p))}</span>
                     </label>
                   ))}
                 </div>
@@ -299,11 +299,11 @@ export default function CreatePlayerPage() {
                 )}
 
                 <fieldset className="mt-8 border-t border-ink-600 pt-6">
-                  <legend className="float-left w-full font-display text-xl font-bold uppercase tracking-wide text-chalk">{t('v2.glasses.question')}</legend>
+                  <legend className="float-left w-full font-display text-xl font-bold text-chalk">{t('v2.glasses.question')}</legend>
                   <p className="clear-both pt-1 text-sm text-slate-400">{t('v2.glasses.hint')}</p>
                   <div role="radiogroup" aria-label={t('v2.glasses.question')} className="mt-4 flex gap-3">
                     {[true, false].map((v) => (
-                      <label key={String(v)} className={`flex min-w-[7rem] cursor-pointer items-center justify-center gap-2 border px-5 py-3 font-display text-base font-bold uppercase tracking-wider transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-vsb-400 ${
+                      <label key={String(v)} className={`flex min-w-[7rem] cursor-pointer items-center justify-center gap-2 border px-5 py-3 font-display text-base font-bold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-vsb-400 ${
                         glasses === v ? 'border-vsb-500 bg-vsb-600/20 text-chalk' : 'border-ink-500 text-slate-400 hover:border-slate-400 hover:text-chalk'}`}>
                         <input type="radio" name="wears-glasses" checked={glasses === v} onChange={() => setGlasses(v)} className="sr-only" />
                         {glasses === v && <Check className="h-4 w-4 text-vsb-300" aria-hidden />}
@@ -314,7 +314,7 @@ export default function CreatePlayerPage() {
                 </fieldset>
 
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <button onClick={() => continueFromPose(false)} disabled={savingPose || !pose || glasses === null} className="v2-btn-primary !px-6 !py-3 font-display uppercase tracking-wider">
+                  <button onClick={() => continueFromPose(false)} disabled={savingPose || !pose || glasses === null} className="v2-btn-primary !px-6 !py-3">
                     {savingPose && <Spinner className="h-4 w-4" />} {needsGame ? t('v2.create.continue') : t('v2.create.generate')} <ArrowRight className="h-4 w-4" aria-hidden />
                   </button>
                   <button onClick={() => continueFromPose(true)} disabled={savingPose || glasses === null} className="v2-btn-secondary">{currentPose ? t('v2.pose.keep') : t('v2.pose.skip')}</button>
@@ -325,11 +325,11 @@ export default function CreatePlayerPage() {
             {/* 05 — Your Game (optional, only when never answered) */}
             {step === 'game' && (
               <div className="max-w-3xl">
-                <p className="font-display text-3xl font-extrabold uppercase text-chalk">{t('v2.yourGame.title')}</p>
+                <p className="font-display text-3xl font-bold text-chalk">{t('v2.yourGame.title')}</p>
                 <p className="mt-2 text-slate-300">{t('v2.yourGame.intro')}</p>
                 <div className="mt-6"><YourGameForm value={gameDraft} onChange={setGameDraft} idPrefix="create" /></div>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <button onClick={() => continueFromGame(true)} disabled={savingGame} className="v2-btn-primary !px-6 !py-3 font-display uppercase tracking-wider">
+                  <button onClick={() => continueFromGame(true)} disabled={savingGame} className="v2-btn-primary !px-6 !py-3">
                     {savingGame && <Spinner className="h-4 w-4" />} {t('v2.create.generate')} <ArrowRight className="h-4 w-4" aria-hidden />
                   </button>
                   <button onClick={() => continueFromGame(false)} className="v2-btn-secondary">{t('v2.yourGame.skip')}</button>
@@ -342,7 +342,7 @@ export default function CreatePlayerPage() {
               <div className="flex items-start gap-4" role="status" aria-live="polite">
                 <Spinner className="h-8 w-8 text-vsb-500" />
                 <div>
-                  <p className="font-display text-2xl font-bold uppercase text-chalk">{t('v2.create.generating')}</p>
+                  <p className="font-display text-2xl font-bold text-chalk">{t('v2.create.generating')}</p>
                   <p className="mt-1 text-slate-400">{t('v2.create.generatingNote')}</p>
                 </div>
               </div>
@@ -356,7 +356,7 @@ export default function CreatePlayerPage() {
                     className="mt-6 h-[26rem] w-auto sm:h-[32rem]" />
                 )}
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <button onClick={() => navigate('/profile')} className="v2-btn-primary !px-6 !py-3 font-display uppercase tracking-wider">{t('v2.create.toMyVsb')} <ArrowRight className="h-4 w-4" aria-hidden /></button>
+                  <button onClick={() => navigate('/profile')} className="v2-btn-primary !px-6 !py-3">{t('v2.create.toMyVsb')} <ArrowRight className="h-4 w-4" aria-hidden /></button>
                   <button onClick={() => navigate('/profile#card')} className="v2-btn-secondary">{t('v2.create.viewCard')}</button>
                 </div>
               </div>
@@ -364,10 +364,10 @@ export default function CreatePlayerPage() {
 
             {step === 'error' && (
               <div className="max-w-xl space-y-5" role="alert">
-                <p className="font-display text-2xl font-bold uppercase text-red-300">{t('v2.create.errorTitle')}</p>
+                <p className="font-display text-2xl font-bold text-red-300">{t('v2.create.errorTitle')}</p>
                 <p className="text-slate-300">{errorMsg}</p>
                 <div className="flex flex-wrap gap-3">
-                  {canGenerate && cropped && <button onClick={() => setConfirming(true)} className="v2-btn-primary font-display uppercase tracking-wider">{t('v2.create.tryAgain')}</button>}
+                  {canGenerate && cropped && <button onClick={() => setConfirming(true)} className="v2-btn-primary">{t('v2.create.tryAgain')}</button>}
                   <button onClick={() => { setCropped(null); setStep('upload'); }} className="v2-btn-secondary">{t('v2.create.differentPhoto')}</button>
                 </div>
               </div>
@@ -396,7 +396,7 @@ export default function CreatePlayerPage() {
       {confirming && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4" onClick={() => setConfirming(false)}>
           <div role="alertdialog" aria-modal="true" aria-labelledby="gen-title" aria-describedby="gen-desc" className="w-full max-w-md border border-ink-600 bg-ink-800 p-6" onClick={(e) => e.stopPropagation()}>
-            <h2 id="gen-title" className="font-display text-3xl font-extrabold uppercase text-chalk">
+            <h2 id="gen-title" className="font-display text-3xl font-bold text-chalk">
               {entitlement?.unlimited ? t('v2.create.confirmTitleAdmin') : isFirst ? t('v2.create.confirmTitleFree') : t('v2.create.confirmTitle')}
             </h2>
             <p id="gen-desc" className="mt-3 text-slate-300">
@@ -405,7 +405,7 @@ export default function CreatePlayerPage() {
             {avatar && <p className="mt-2 text-sm text-amber-300">{t('v2.create.replaces')}</p>}
             <div className="mt-6 flex gap-3">
               <button onClick={() => setConfirming(false)} className="v2-btn-secondary flex-1">{t('v2.myVsb.cancel')}</button>
-              <button onClick={generate} autoFocus className="v2-btn-primary flex-1 font-display uppercase tracking-wider">{t('v2.create.generateNow')}</button>
+              <button onClick={generate} autoFocus className="v2-btn-primary flex-1">{t('v2.create.generateNow')}</button>
             </div>
           </div>
         </div>

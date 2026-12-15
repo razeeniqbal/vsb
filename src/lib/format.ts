@@ -7,6 +7,12 @@ export function bookingDisplayName(booking: Pick<Booking, 'is_guest' | 'guest_na
   return profile?.short_name || profile?.full_name || 'Player';
 }
 
+// Session price for players: whole ringgit without ".00" (RM 25, RM 12.50),
+// the same on cards, rows, details and the booking bar.
+export function formatPrice(amount: number): string {
+  return formatCurrency(amount).replace(/\.00$/, '');
+}
+
 export function formatCurrency(amount: number): string {
   return new Intl.NumberFormat('en-MY', {
     style: 'currency',

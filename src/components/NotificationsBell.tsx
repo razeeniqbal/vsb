@@ -4,9 +4,10 @@ import { Bell } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
+import { notificationPath, usePushState } from '@/lib/push';
 import type { Notification } from '@/types/database';
 
-type Item = Pick<Notification, 'id' | 'booking_id' | 'title' | 'message' | 'created_at'> & { read_at: string | null };
+type Item = Pick<Notification, 'id' | 'booking_id' | 'notification_type' | 'title' | 'message' | 'created_at'> & { read_at: string | null };
 
 // The member's in-app notifications (e.g. "You're in!" when a place opens from
 // the waiting list). Opening the panel marks everything as read.
@@ -17,12 +18,13 @@ export function NotificationsBell() {
   const [open, setOpen] = useState(false);
   const [fresh, setFresh] = useState<Set<string>>(new Set());
   const ref = useRef<HTMLDivElement>(null);
+  const { state: pushState } = usePushState();
 
   const load = useCallback(async () => {
     if (!profile) return;
     const { data } = await supabase
       .from('notifications')
-      .select('id, booking_id, title, message, created_at, read_at')
+      .select('id, booking_id, notification_type, title, message, created_at, read_at')
       .eq('user_id', profile.id)
       .eq('delivery_channel', 'in_app')
       .order('created_at', { ascending: false })
@@ -34,7 +36,10 @@ export function NotificationsBell() {
     load();
     const timer = window.setInterval(load, 60_000);
     window.addEventListener('focus', load);
-    return () => { window.clearInterval(timer); window.removeEventListener('focus', load); };
+    // The service worker says so when a notification arrives while VSB is open.
+    const sw = 'serviceWorker' in navigator ? navigator.serviceWorker : null;
+    sw?.addEventListener('message', load);
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', load); sw?.removeEventListener('message', load); };
   }, [load]);
 
   useEffect(() => {
@@ -98,7 +103,7 @@ export function NotificationsBell() {
                 return (
                   <li key={n.id}>
                     {n.booking_id ? (
-                      <Link to="/bookings" onClick={() => setOpen(false)} className="block px-4 py-3 hover:bg-ink-700">{body}</Link>
+                      <Link to={notificationPath(n.notification_type)} onClick={() => setOpen(false)} className="block px-4 py-3 hover:bg-ink-700">{body}</Link>
                     ) : (
                       <div className="px-4 py-3">{body}</div>
                     )}
@@ -106,6 +111,9 @@ export function NotificationsBell() {
                 );
               })}
             </ul>
+          )}
+          {(pushState === 'off' || pushState === 'ios') && (
+            <Link to="/profile#notifications" onClick={() => setOpen(false)} className="block border-t border-ink-600 px-4 py-3 text-sm font-semibold text-vsb-400 hover:text-vsb-300">{t('v2.push.turnOn')}</Link>
           )}
         </div>
       )}

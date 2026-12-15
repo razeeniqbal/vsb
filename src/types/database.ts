@@ -94,6 +94,8 @@ export interface Session {
   status: SessionStatus;
   notes: string | null;
   created_by: string | null;
+  /** Admin paid to their own QR for this game; null = its organizer, or the club QR. */
+  payee_id?: string | null;
   created_at: string;
   updated_at: string;
 }

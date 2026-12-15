@@ -18,7 +18,7 @@ import { openWhatsNew } from '@/lib/whatsNew';
 interface NavItem { to: string; label: string; icon: LucideIcon; end?: boolean }
 
 const topLink = ({ isActive }: { isActive: boolean }) =>
-  `relative flex h-full items-center px-1 text-sm font-semibold uppercase tracking-[0.14em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vsb-400 ${
+  `relative flex h-full items-center px-1 text-sm font-semibold   transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vsb-400 ${
     isActive ? 'text-chalk after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-vsb-500' : 'text-muted hover:text-chalk'
   }`;
 
@@ -50,6 +50,8 @@ export function Navbar() {
   const displayName = profile?.short_name || profile?.full_name || '';
   // My Games, bookings and confirmations are part of My VSB.
   const inMyVsb = /^\/(profile|bookings|confirmation)/.test(location.pathname);
+  // Short game links (/g/<code>) belong to Sessions.
+  const inSessions = /^\/g\//.test(location.pathname);
   const myAvatar = useMyAvatar(profile?.id);
   const itemClass = 'block px-4 py-2.5 text-sm font-semibold text-slate-200 hover:bg-ink-700 hover:text-white focus-visible:bg-ink-700 focus-visible:outline-none';
 
@@ -62,7 +64,7 @@ export function Navbar() {
 
         {profile && (
           <div className="hidden h-full items-center gap-10 md:flex">
-            <NavLink to="/sessions" className={topLink}>{t('nav.sessions')}</NavLink>
+            <NavLink to="/sessions" className={(a) => topLink({ isActive: a.isActive || inSessions })}>{t('nav.sessions')}</NavLink>
             <NavLink to="/community" className={topLink}>{t('v2.nav.community')}</NavLink>
             <NavLink to="/profile" className={(a) => topLink({ isActive: a.isActive || inMyVsb })}>{t('v2.nav.myVsb')}</NavLink>
           </div>
@@ -129,6 +131,8 @@ export function PlayerTabBar() {
   if (!profile) return null;
   // My Games, bookings and confirmations are part of My VSB.
   const inMyVsb = /^\/(profile|bookings|confirmation)/.test(pathname);
+  // Short game links (/g/<code>) belong to Sessions.
+  const inSessions = /^\/g\//.test(pathname);
 
   const links: NavItem[] = [
     { to: '/sessions', label: t('nav.sessions'), icon: CalendarDays },
@@ -146,8 +150,8 @@ export function PlayerTabBar() {
             const Icon = link.icon;
             return (
               <NavLink key={link.to} to={link.to} end={link.end}
-                className={({ isActive }) => `relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold uppercase tracking-wider transition-colors ${
-                  isActive || (link.to === '/profile' && inMyVsb) ? 'text-chalk before:absolute before:inset-x-10 before:top-0 before:h-0.5 before:bg-vsb-500' : 'text-muted hover:text-chalk'
+                className={({ isActive }) => `relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold   transition-colors ${
+                  isActive || (link.to === '/profile' && inMyVsb) || (link.to === '/sessions' && inSessions) ? 'text-chalk before:absolute before:inset-x-10 before:top-0 before:h-0.5 before:bg-vsb-500' : 'text-muted hover:text-chalk'
                 }`}>
                 <Icon className="h-5 w-5" aria-hidden />
                 {link.label}

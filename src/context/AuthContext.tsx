@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session as SupabaseSession } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { detachPush, syncPush } from '@/lib/push';
 import type { Profile } from '@/types/database';
 
 interface AuthContextValue {
@@ -58,11 +59,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  const userId = session?.user.id;
+  useEffect(() => { if (userId) syncPush(userId); }, [userId]);
+
   async function refreshProfile() {
     if (session) await loadProfile(session.user.id);
   }
 
   async function signOut() {
+    await detachPush(); // needs the session, so before signing out
     await supabase.auth.signOut();
     setProfile(null);
     setSession(null);

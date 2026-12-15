@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, CreditCard, LayoutGrid, LogOut, Menu, QrCode, Settings, Ticket, Users, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, CalendarDays, CreditCard, LayoutGrid, LogOut, Menu, MessageSquare, QrCode, Settings, Ticket, Users, X, type LucideIcon } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { VsbLogo } from '@/components/VsbLogo';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
 import { useMyAvatar } from '@/lib/avatars';
+import { useReceiptWatch } from '@/lib/receiptWatch';
 
 // VSB console: the club operations console for admins, and the organizer
 // console (own games only) for organizers. Its own full-height application
@@ -21,10 +22,17 @@ const GROUPS: { heading?: string; items: Item[] }[] = [
       { to: '/admin/sessions', label: 'Sessions', icon: CalendarDays },
       { to: '/admin/bookings', label: 'Bookings', icon: Ticket },
       { to: '/admin/payments', label: 'Payments', icon: CreditCard },
+      { to: '/admin/messages', label: 'Messages', icon: MessageSquare },
       { to: '/admin/players', label: 'Players', icon: Users },
     ],
   },
-  { heading: 'System', items: [{ to: '/admin/settings', label: 'Club Settings', icon: Settings }] },
+  {
+    heading: 'System',
+    items: [
+      { to: '/admin/settings', label: 'Club Settings', icon: Settings },
+      { to: '/admin/payment-qr', label: 'My payment QR', icon: QrCode },
+    ],
+  },
 ];
 
 // Organizers: their own games, the money for them, and where players pay.
@@ -35,12 +43,13 @@ const ORGANIZER_GROUPS: { heading?: string; items: Item[] }[] = [
       { to: '/admin/sessions', label: 'Sessions', icon: CalendarDays },
       { to: '/admin/bookings', label: 'Bookings', icon: Ticket },
       { to: '/admin/payments', label: 'Payments', icon: CreditCard },
+      { to: '/admin/messages', label: 'Messages', icon: MessageSquare },
     ],
   },
   { heading: 'Setup', items: [{ to: '/admin/payment-qr', label: 'Payment QR', icon: QrCode }] },
 ];
 
-function NavItems({ onNavigate }: { onNavigate?: () => void }) {
+function NavItems({ receipts, onNavigate }: { receipts: number; onNavigate?: () => void }) {
   const { isOrganizer } = useAuth();
   return (
     <nav aria-label={isOrganizer ? 'Organizer' : 'Admin'} className="flex-1 space-y-6 overflow-y-auto px-3 py-2">
@@ -62,6 +71,11 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
                   >
                     <Icon className="h-4 w-4" aria-hidden />
                     {item.label}
+                    {item.to === '/admin/messages' && receipts > 0 && (
+                      <span className="ml-auto flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-amber-500 px-1.5 text-xs font-bold text-ink">
+                        {receipts}<span className="sr-only"> {receipts === 1 ? 'receipt' : 'receipts'} to check</span>
+                      </span>
+                    )}
                   </NavLink>
                 </li>
               );
@@ -110,6 +124,7 @@ function Brand() {
 export function AdminShell() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { pathname } = useLocation();
+  const watch = useReceiptWatch();
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => { setDrawerOpen(false); }, [pathname]);
@@ -127,7 +142,7 @@ export function AdminShell() {
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-ink-600 bg-ink lg:flex">
         <div className="flex h-16 items-center px-6"><Brand /></div>
-        <NavItems />
+        <NavItems receipts={watch.receipts.length} />
         <SidebarFooter />
       </aside>
 
@@ -150,14 +165,14 @@ export function AdminShell() {
                 <X className="h-6 w-6" />
               </button>
             </div>
-            <NavItems onNavigate={() => setDrawerOpen(false)} />
+            <NavItems receipts={watch.receipts.length} onNavigate={() => setDrawerOpen(false)} />
             <SidebarFooter onNavigate={() => setDrawerOpen(false)} />
           </div>
         </div>
       )}
 
       <main className="lg:pl-64">
-        <Outlet />
+        <Outlet context={watch} />
       </main>
     </div>
   );

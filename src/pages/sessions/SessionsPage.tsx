@@ -7,6 +7,7 @@ import { vsbAssets } from '@/lib/vsbAssets';
 import type { ClubSettings } from '@/types/database';
 import { SessionRow } from '@/components/vsb/SessionRow';
 import { FixtureSkeleton } from '@/components/vsb/Skeletons';
+import { sessionPath } from '@/lib/site';
 
 // SESSIONS: fixtures. Real upcoming games grouped by week (this week, next
 // week, later), each one a wide fixture row. Sessions are public or private,
@@ -84,21 +85,13 @@ export default function SessionsPage() {
         <img src={vsbAssets.court.horizontal1024.src} alt="" width={1024} height={356} className="absolute inset-0 h-full w-full object-cover opacity-20" />
         <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/50" aria-hidden />
         <div className="vsb-gutter relative pt-10 lg:pt-14">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className="vsb-meta mb-3">{t('v2.sessions.meta', { year: new Date().getFullYear() })}</p>
-              <h1 className="vsb-display text-[clamp(2.75rem,6vw,5rem)]">
-                {t('v2.sessions.titleLine1')} <span className="text-vsb-500">{t('v2.sessions.titleLine2')}</span>
-              </h1>
-            </div>
-            {!loading && (
-              <p className="font-display uppercase leading-none" aria-live="polite">
-                <span className="block text-6xl font-extrabold text-chalk">{String(openCount).padStart(2, '0')}</span>
-                <span className="text-sm font-bold tracking-[0.2em] text-muted">{t('v2.sessions.openCount', { count: openCount })}</span>
-              </p>
-            )}
-          </div>
-          <div className="relative -mb-px mt-8 flex gap-8" role="group" aria-label={t('v2.sessions.quickLabel')}>
+          <h1 className="vsb-display text-[clamp(2.75rem,6vw,5rem)]">
+            {t('v2.sessions.titleLine1')} <span className="text-vsb-500">{t('v2.sessions.titleLine2')}</span>
+          </h1>
+          <p className="mt-3 h-7 text-lg text-slate-300" aria-live="polite">
+            {!loading && t('v2.home.openGames', { count: openCount })}
+          </p>
+          <div className="relative -mb-px mt-6 flex gap-8" role="group" aria-label={t('v2.sessions.quickLabel')}>
             {options.map((o) => (
               <button key={o.key} onClick={() => setFilter(o.key)} aria-pressed={filter === o.key} className="vsb-tab py-4 text-base">
                 {o.label}
@@ -113,7 +106,7 @@ export default function SessionsPage() {
           <FixtureSkeleton />
         ) : filtered.length === 0 ? (
           <section className="border-y border-ink-600 py-10" aria-labelledby="no-games">
-            <h2 id="no-games" className="font-display text-3xl font-extrabold uppercase leading-none text-chalk">{t('v2.sessions.noneTitle')}</h2>
+            <h2 id="no-games" className="font-display text-3xl font-bold leading-none text-chalk">{t('v2.sessions.noneTitle')}</h2>
             <p className="mt-2 max-w-xl text-slate-300">{filter !== 'all' ? t('sessions.tryAdjusting') : t('v2.sessions.newGamesWhere')}</p>
             {filter !== 'all' ? (
               <button onClick={() => setFilter('all')} className="hub-link mt-4">{t('v2.sessions.clearFilters')}</button>
@@ -123,14 +116,14 @@ export default function SessionsPage() {
           <div className="space-y-12">
             {groups.map((g) => (
               <section key={g.bucket} aria-labelledby={`wk-${g.bucket}`}>
-                <h2 id={`wk-${g.bucket}`} className="mb-4 flex items-baseline gap-4 border-b border-ink-600 pb-3 font-display text-2xl font-extrabold uppercase tracking-wide text-chalk">
+                <h2 id={`wk-${g.bucket}`} className="mb-4 flex items-baseline gap-4 border-b border-ink-600 pb-3 font-display text-2xl font-bold text-chalk">
                   {t(`v2.sessions.bucket.${g.bucket}`)}
                   <span className="text-base font-bold text-muted">{g.items.length}</span>
                 </h2>
                 <ul className="space-y-4">
                   {g.items.map((session) => (
                     <li key={session.id}>
-                      <SessionRow session={session} to={`/sessions/${session.id}`} roster={extras[session.id]?.roster} isPrivate={extras[session.id]?.isPrivate} />
+                      <SessionRow session={session} to={sessionPath(session.id)} roster={extras[session.id]?.roster} isPrivate={extras[session.id]?.isPrivate} />
                     </li>
                   ))}
                 </ul>

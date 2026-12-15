@@ -51,7 +51,6 @@ export function WhosPlaying({ players, capacity, waiting = [] }: { players: Cour
     <section aria-labelledby="whos-playing-heading">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div>
-          <p className="vsb-meta mb-2">{t('v2.whosPlaying.meta')}</p>
           <h2 id="whos-playing-heading" className="vsb-display text-4xl sm:text-5xl">
             {t('v2.whosPlaying.title')} <span className="text-muted">{players.length}/{capacity}</span>
           </h2>
@@ -89,7 +88,7 @@ export function WhosPlaying({ players, capacity, waiting = [] }: { players: Cour
               <div className="animate-pop mt-4 flex items-center gap-4 border border-ink-600 bg-ink-800 p-4">
                 <PlayerAvatar name={sel.display_name} src={sel.avatar_url} guest={sel.is_guest} size="md" className={sel.gender ? GENDER_RING[sel.gender] : ''} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-display text-2xl font-extrabold uppercase leading-none text-chalk">{sel.display_name}</p>
+                  <p className="truncate font-display text-2xl font-bold leading-none text-chalk">{sel.display_name}</p>
                   <p className="mt-1 text-sm text-slate-300">
                     {[
                       sel.is_guest ? t('v2.whosPlaying.guest') : sel.playing_position ? t(POSITION_KEY[sel.playing_position]) : null,
@@ -128,7 +127,7 @@ export function WhosPlaying({ players, capacity, waiting = [] }: { players: Cour
             </li>
           ))}
           {filter === 'all' && openCount > 0 && (
-            <li className="py-3 font-display text-sm font-bold uppercase tracking-wider text-muted">{t('v2.whosPlaying.openCount', { count: openCount })}</li>
+            <li className="py-3 font-display text-sm font-bold text-muted">{t('v2.whosPlaying.openCount', { count: openCount })}</li>
           )}
         </ul>
       )}
@@ -136,19 +135,19 @@ export function WhosPlaying({ players, capacity, waiting = [] }: { players: Cour
       {/* Waiting list: who's queued, in order. Places go to them automatically. */}
       {waiting.length > 0 && (
         <div className="mt-10" aria-labelledby="waitlist-heading">
-          <h3 id="waitlist-heading" className="flex items-baseline gap-3 font-display text-2xl font-extrabold uppercase tracking-wide text-chalk">
+          <h3 id="waitlist-heading" className="flex items-baseline gap-3 font-display text-2xl font-bold text-chalk">
             {t('v2.whosPlaying.waitingTitle')} <span className="text-base font-bold text-ball">{waiting.length}</span>
           </h3>
           <p className="mt-1 text-sm text-muted">{t('v2.whosPlaying.waitingHint')}</p>
           <ol className="mt-4 grid border-l border-t border-ink-600 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {waiting.map((w) => (
               <li key={w.queue_number} className={`flex items-center gap-3 border-b border-r border-ink-600 px-4 py-3 ${w.is_me ? 'bg-ball/10' : ''}`}>
-                <span className="w-7 font-display text-2xl font-extrabold leading-none text-ball">{w.queue_number}</span>
+                <span className="w-7 font-display text-2xl font-bold leading-none text-ball">{w.queue_number}</span>
                 <PlayerAvatar name={w.display_name} src={w.avatar_url} size="sm" className={w.gender ? GENDER_RING[w.gender] : ''} />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-baseline gap-2">
                     <span className="truncate font-semibold text-chalk">{w.display_name}</span>
-                    {w.is_me && <span className="font-display text-xs font-bold uppercase tracking-wider text-ball">{t('v2.community.you')}</span>}
+                    {w.is_me && <span className="font-display text-xs font-bold text-ball">{t('v2.community.you')}</span>}
                   </p>
                   <p className="text-xs text-slate-400">
                     {[w.playing_position ? t(POSITION_KEY[w.playing_position]) : null, genderLabel(w.gender)].filter(Boolean).join(' · ')}

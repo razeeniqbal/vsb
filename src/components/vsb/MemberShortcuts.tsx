@@ -39,24 +39,25 @@ export function MemberShortcuts({ openCount }: { openCount: number | null }) {
 
   return (
     <section aria-labelledby="member-home" className="vsb-gutter border-b border-ink-600 bg-ink-850 py-8 lg:py-10">
-      <div className="flex items-center gap-4">
-        <PlayerAvatar name={name} src={avatar?.thumb} size="md" />
-        <div>
-          <p className="vsb-meta">{t('v2.home.meta')}</p>
-          <h2 id="member-home" className="font-display text-3xl font-extrabold uppercase leading-none text-chalk sm:text-4xl">{t('v2.home.welcome', { name })}</h2>
-        </div>
+      {/* Titled by what it is (your next game), not a greeting. */}
+      <div className="flex items-center gap-3">
+        <PlayerAvatar name={name} src={avatar?.thumb} size="sm" />
+        <h2 id="member-home" className="font-display text-2xl font-bold leading-none text-chalk sm:text-3xl">{t('v2.home.yourNext')}</h2>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-10">
+      <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-10">
         {/* Next game, with the one action it needs */}
         {games === null ? (
           <div className="vsb-skel h-40 border border-ink-600" aria-hidden />
         ) : next ? (
           <NextGameShortcut game={next} lang={i18n.language} />
         ) : (
-          <div className="flex flex-col justify-center border border-ink-600 p-5">
-            <p className="vsb-meta">{t('v2.home.yourNext')}</p>
-            <p className="mt-1 font-display text-2xl font-extrabold uppercase text-chalk">{t('v2.myVsb.noUpcoming')}</p>
+          <div className="flex flex-col items-start justify-center gap-4 border border-ink-600 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-display text-2xl font-bold leading-tight text-chalk">{t('v2.myVsb.noUpcoming')}</p>
+              {openCount !== null && <p className="mt-1 text-sm text-muted">{t('v2.home.openGames', { count: openCount })}</p>}
+            </div>
+            <Link to="/sessions" className="v2-btn-primary">{t('v2.landing.findGame')} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
         )}
 
@@ -64,7 +65,7 @@ export function MemberShortcuts({ openCount }: { openCount: number | null }) {
         <nav aria-label={t('v2.home.shortcuts')} className="grid grid-cols-2 border-l border-t border-ink-600">
           {shortcuts.map((s) => (
             <Link key={s.to} to={s.to} className="group flex min-w-0 flex-col justify-between gap-3 border-b border-r border-ink-600 p-3 sm:p-4 transition-colors hover:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-vsb-400">
-              <span className="flex min-w-0 items-center justify-between gap-2 font-display text-base font-bold uppercase tracking-wide text-chalk sm:text-lg">
+              <span className="flex min-w-0 items-center justify-between gap-2 font-display text-base font-bold text-chalk sm:text-lg">
                 {s.label} <ArrowRight className="h-4 w-4 flex-shrink-0 text-vsb-400 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </span>
               <span className="text-xs text-muted">{s.meta}</span>
@@ -84,21 +85,20 @@ function NextGameShortcut({ game, lang }: { game: MyGame; lang: string }) {
   const verifying = game.booking_status === 'Pending Payment' && !!game.receipt_path;
   return (
     <div className={`grid grid-cols-[auto_minmax(0,1fr)] gap-5 border p-5 ${needsPay ? 'border-amber-400/60' : 'border-ink-600'}`}>
-      <p className="font-display uppercase leading-none" aria-hidden>
-        <span className="block text-sm font-bold tracking-[0.2em] text-vsb-300">{d.weekday}</span>
-        <span className="block text-6xl font-extrabold text-chalk">{String(d.day).padStart(2, '0')}</span>
-        <span className="block text-sm font-bold tracking-[0.2em] text-chalk">{d.month}</span>
+      <p className="font-display leading-none" aria-hidden>
+        <span className="block text-sm font-bold text-vsb-300">{d.weekday}</span>
+        <span className="block text-6xl font-bold tabular-nums text-chalk">{d.day}</span>
+        <span className="block text-sm font-bold text-chalk">{d.month}</span>
       </p>
       <div className="min-w-0">
-        <p className="vsb-meta">{t('v2.home.yourNext')}</p>
-        <p className="mt-1 truncate font-display text-2xl font-extrabold uppercase leading-tight tracking-wide text-chalk">{game.session.title}</p>
+        <p className="truncate font-display text-2xl font-bold leading-tight text-chalk">{game.session.title}</p>
         <p className="text-sm text-slate-300">
           {t('v2.session.timeRange', { start: formatTime(game.session.start_time), end: formatTime(game.session.end_time) })} · {game.session.venue_name}
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
           {needsPay ? (
             <>
-              <Link to={`/bookings/${game.id}#pay`} className="v2-btn-primary !py-2 font-display uppercase tracking-wider">
+              <Link to={`/bookings/${game.id}#pay`} className="v2-btn-primary !py-2">
                 {t('v2.home.payNow', { amount: game.session.price > 0 ? formatCurrency(game.session.price) : 'TBC' })} <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
               {game.reserved_until && <span className="text-sm text-amber-300">{t('v2.home.payBy', { time: formatDateTime(game.reserved_until) })}</span>}

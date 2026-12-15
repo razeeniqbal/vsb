@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Info, Lock, MapPin, MessageCircle } from 'lucide-react';
-import { dateParts, formatCurrency, formatDateLocale, formatTime } from '@/lib/format';
+import { dateParts, formatDateLocale, formatPrice, formatTime } from '@/lib/format';
 import { getSessionStatus, SESSION_STATUS_KEY, type CourtPlayer, type SessionWithCount, type WaitlistPlayer } from '@/lib/sessions';
 import { SKILL_LEVEL_KEY, SKILL_LEVEL_STYLE } from '@/lib/volleyball';
 import { whatsappLink } from '@/lib/settings';
@@ -53,7 +53,7 @@ export function SessionDetailsView({ session, players, waiting = [], settings, n
   const available = Math.max(0, session.maximum_capacity - session.confirmed_count);
   const skill = session.skill_level || 'Open Level';
   const d = dateParts(session.session_date, i18n.language);
-  const price = session.price > 0 ? formatCurrency(session.price) : 'TBC';
+  const price = session.price > 0 ? formatPrice(session.price) : 'TBC';
   const locked = needsPasskey && !unlocked;
   const time = t('v2.session.timeRange', { start: formatTime(session.start_time), end: formatTime(session.end_time) });
   const requiredItems = [t('sessionDetails.itemShoes'), t('sessionDetails.itemWaterBottle'), t('sessionDetails.itemAttire'), t('sessionDetails.itemTowel')];
@@ -64,7 +64,7 @@ export function SessionDetailsView({ session, players, waiting = [], settings, n
     const size = compact ? '!py-3 text-base' : '!py-4 text-lg';
     if (locked) {
       return compact ? (
-        <button onClick={() => railRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className={`v2-btn-primary w-full font-display uppercase tracking-wider ${size}`}>
+        <button onClick={() => railRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })} className={`v2-btn-primary w-full ${size}`}>
           <Lock className="h-4 w-4" aria-hidden /> {t('v2.sessionDetails.unlockToBook')}
         </button>
       ) : <PasskeyGate sessionId={session.id} onUnlocked={onUnlocked} />;
@@ -73,7 +73,7 @@ export function SessionDetailsView({ session, players, waiting = [], settings, n
       const held = waiting.length > 0 && available <= waiting.length;
       return (
         <>
-          <button onClick={onBook} className={`v2-btn-primary w-full font-display uppercase tracking-wider ${size}`}>{t('v2.sessionDetails.bookMySpot')}</button>
+          <button onClick={onBook} className={`v2-btn-primary w-full ${size}`}>{t('v2.sessionDetails.bookMySpot')}</button>
           {held && !compact && <p className="mt-3 text-sm text-amber-300">{t('v2.sessionDetails.heldForWaitlist')}</p>}
         </>
       );
@@ -86,13 +86,13 @@ export function SessionDetailsView({ session, players, waiting = [], settings, n
           <div className="flex items-end gap-4 border border-amber-500/40 bg-amber-500/10 pl-2 pr-4 pt-2">
             <img src={vsbAssets.states.waiting.sm.src} alt="" width={vsbAssets.states.waiting.sm.width} height={vsbAssets.states.waiting.sm.height} decoding="async" className="h-28 w-auto" />
             <div className="pb-4">
-              <p className="font-display text-lg font-bold uppercase tracking-wider text-amber-300">{t('sessionDetails.onWaitlist')}</p>
+              <p className="font-display text-lg font-bold text-amber-300">{t('sessionDetails.onWaitlist')}</p>
               <p className="mt-1 text-sm text-slate-300">{t('v2.sessionDetails.waitlistAuto')}</p>
             </div>
           </div>
         )
       ) : (
-        <button onClick={onJoinWaitlist} className={`w-full rounded-md bg-amber-500 font-display font-bold uppercase tracking-wider text-ink transition-colors hover:bg-amber-400 ${size}`}>
+        <button onClick={onJoinWaitlist} className={`w-full rounded-md bg-amber-500 font-display font-bold text-ink transition-colors hover:bg-amber-400 ${size}`}>
           {t('sessionDetails.joinWaitlist')}
         </button>
       );
@@ -103,7 +103,7 @@ export function SessionDetailsView({ session, players, waiting = [], settings, n
   return (
     <div className="bg-ink text-chalk">
       <div className="vsb-gutter border-b border-ink-600 py-3">
-        <Link to="/sessions" className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted hover:text-chalk">
+        <Link to="/sessions" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-chalk">
           <ArrowLeft className="h-4 w-4" aria-hidden /> {t('sessionDetails.backToSessions')}
         </Link>
       </div>
@@ -113,20 +113,19 @@ export function SessionDetailsView({ session, players, waiting = [], settings, n
         <div className="relative min-h-[13rem] overflow-hidden sm:min-h-[18rem] lg:min-h-[34rem]">
           <img src={sessionImage(session.cover_image_path, 'lg')} alt="" width={2128} height={739} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-ink/10" aria-hidden />
-          <p className="vsb-gutter absolute bottom-0 left-0 pb-6 font-display uppercase leading-none lg:pb-10" aria-hidden>
-            <span className="block text-xl font-bold tracking-[0.25em] text-vsb-300 lg:text-2xl">{d.weekday}</span>
-            <span className="block text-8xl font-extrabold text-chalk lg:text-[10rem]">{d.day}</span>
-            <span className="block text-xl font-bold tracking-[0.25em] text-chalk lg:text-2xl">{d.month}</span>
+          <p className="vsb-gutter absolute bottom-0 left-0 pb-6 font-display leading-none lg:pb-10" aria-hidden>
+            <span className="block text-xl font-bold text-vsb-300 lg:text-2xl">{d.weekday}</span>
+            <span className="block text-8xl font-bold text-chalk lg:text-[10rem]">{d.day}</span>
+            <span className="block text-xl font-bold text-chalk lg:text-2xl">{d.month}</span>
           </p>
         </div>
 
         <div ref={railRef} id="booking-panel" aria-label={t('v2.sessionDetails.bookingLabel')} className="vsb-gutter flex flex-col justify-between gap-8 border-ink-600 bg-ink-850 py-8 lg:border-l lg:!px-10 lg:py-10">
           <div>
-            <p className="vsb-meta mb-3">{t('v2.sessionDetails.meta')}</p>
             <h1 className="vsb-display text-5xl lg:text-6xl xl:text-7xl">{session.title}</h1>
             <div className="mt-4 flex flex-wrap gap-2">
-              <span className={`v2-chip uppercase tracking-wider ${SKILL_LEVEL_STYLE[skill]}`}>{t(SKILL_LEVEL_KEY[skill])}</span>
-              <span className="v2-chip bg-ink uppercase tracking-wider text-chalk">
+              <span className={`v2-chip ${SKILL_LEVEL_STYLE[skill]}`}>{t(SKILL_LEVEL_KEY[skill])}</span>
+              <span className="v2-chip bg-ink text-chalk">
                 {needsPasskey && <Lock className="mr-1 h-3 w-3" aria-hidden />}
                 {needsPasskey ? t('v2.session.private') : t('v2.session.public')}
               </span>
@@ -143,8 +142,8 @@ export function SessionDetailsView({ session, players, waiting = [], settings, n
           <div>
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-t border-ink-600 pt-5">
               <p>
-                <span className="vsb-meta block">{t('sessionDetails.pricePerPlayer')}</span>
-                <span className="font-display text-5xl font-extrabold leading-none text-chalk">{price}</span>
+                <span className="mb-1 block text-sm text-muted">{t('sessionDetails.pricePerPlayer')}</span>
+                <span className="font-display text-5xl font-bold leading-none text-chalk">{price}</span>
               </p>
               <div className="min-w-[12rem] flex-1 sm:max-w-xs">
                 <CapacityIndicator confirmed={session.confirmed_count} max={session.maximum_capacity} />
@@ -183,17 +182,17 @@ export function SessionDetailsView({ session, players, waiting = [], settings, n
           )}
           <div className="grid gap-10 md:grid-cols-2">
             <div>
-              <h3 className="vsb-meta mb-3">{t('sessionDetails.sessionRules')}</h3>
+              <h3 className="mb-3 font-semibold text-chalk">{t('sessionDetails.sessionRules')}</h3>
               <ol className="divide-y divide-ink-600 border-y border-ink-600">
                 {rules.map((rule, i) => (
                   <li key={rule} className="flex gap-4 py-3 text-slate-200">
-                    <span className="font-display text-xl font-extrabold text-vsb-500">{String(i + 1).padStart(2, '0')}</span>{rule}
+                    <span className="w-4 flex-shrink-0 font-display text-xl font-bold tabular-nums leading-6 text-vsb-500">{i + 1}</span>{rule}
                   </li>
                 ))}
               </ol>
             </div>
             <div>
-              <h3 className="vsb-meta mb-3">{t('sessionDetails.whatToBring')}</h3>
+              <h3 className="mb-3 font-semibold text-chalk">{t('sessionDetails.whatToBring')}</h3>
               <ul className="divide-y divide-ink-600 border-y border-ink-600">
                 {requiredItems.map((item) => <li key={item} className="py-3 text-slate-200">{item}</li>)}
               </ul>
@@ -204,11 +203,11 @@ export function SessionDetailsView({ session, players, waiting = [], settings, n
         <div className="space-y-12">
           <section aria-labelledby="venue">
             <h2 id="venue" className="vsb-display mb-4 text-3xl sm:text-4xl">{t('v2.sessionDetails.venue')}</h2>
-            <p className="font-display text-2xl font-bold uppercase tracking-wide text-chalk">{session.venue_name}</p>
-            {session.court_number && <p className="font-display text-lg font-bold uppercase tracking-wider text-vsb-300">{session.court_number}</p>}
+            <p className="font-display text-2xl font-bold text-chalk">{session.venue_name}</p>
+            {session.court_number && <p className="font-display text-lg font-bold text-vsb-300">{session.court_number}</p>}
             <p className="mt-3 max-w-md text-slate-300">{session.venue_address || t('common.notSpecified')}</p>
             {session.maps_link && (
-              <a href={session.maps_link} target="_blank" rel="noopener noreferrer" className="v2-btn-secondary mt-5 font-display uppercase tracking-wider">
+              <a href={session.maps_link} target="_blank" rel="noopener noreferrer" className="v2-btn-secondary mt-5">
                 <MapPin className="h-4 w-4" aria-hidden /> {t('sessionDetails.viewOnMaps')}
               </a>
             )}
@@ -241,7 +240,7 @@ export function SessionDetailsView({ session, players, waiting = [], settings, n
       <div className={`fixed inset-x-0 bottom-[calc(4.1rem+env(safe-area-inset-bottom))] z-40 border-t border-ink-600 bg-ink/95 backdrop-blur-sm transition-transform duration-200 md:bottom-0 lg:hidden ${railVisible ? 'pointer-events-none translate-y-[200%]' : ''}`} aria-hidden={railVisible || undefined}>
         <div className="vsb-gutter flex items-center gap-4 py-3">
           <p className="leading-none">
-            <span className="block font-display text-2xl font-extrabold text-chalk">{price}</span>
+            <span className="block font-display text-2xl font-bold text-chalk">{price}</span>
             <span className="text-xs text-muted">{t('v2.session.perPlayer')}</span>
           </p>
           <div className="flex-1">{renderAction(true)}</div>
@@ -254,8 +253,8 @@ export function SessionDetailsView({ session, players, waiting = [], settings, n
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="vsb-meta mb-1">{label}</dt>
-      <dd className="font-display text-lg font-bold uppercase leading-tight tracking-wide text-chalk sm:text-xl">{value}</dd>
+      <dt className="mb-0.5 text-sm text-muted">{label}</dt>
+      <dd className="text-base font-medium leading-snug text-chalk sm:text-lg">{value}</dd>
     </div>
   );
 }

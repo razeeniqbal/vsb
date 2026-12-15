@@ -6,12 +6,13 @@ import { fetchMyPaymentProfile, organizerQrUrl, saveMyPaymentProfile, uploadOrga
 import { AdminPageHeader, SectionTitle } from '@/components/admin/AdminUI';
 import { Spinner } from '@/components/LoadingScreen';
 
-// Organizer console: where players pay for this organizer's games. Players see
-// this QR (and the bank details, if filled in) at checkout for any game the
-// organizer created. Without a QR, the club's QR is shown instead.
+// Your own payment QR, for organizers and admins. Players see it (and the bank
+// details, if filled in) at checkout: for an organizer, on every game they own;
+// for an admin, only on games where they're picked as the host. Without a QR,
+// the club's QR is shown instead.
 
 export default function OrganizerPaymentPage() {
-  const { profile } = useAuth();
+  const { profile, isOrganizer } = useAuth();
   const { show } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(true);
@@ -48,7 +49,7 @@ export default function OrganizerPaymentPage() {
       const path = await uploadOrganizerQr(profile.id, file);
       await persist(path);
       setQrPath(path);
-      show('Payment QR saved. Players will see it at checkout for your games.', 'success');
+      show(isOrganizer ? 'Payment QR saved. Players will see it at checkout for your games.' : 'Payment QR saved. Players will see it on games where you are the host.', 'success');
     } catch (err) {
       show((err as Error).message, 'error');
     } finally {
@@ -77,7 +78,13 @@ export default function OrganizerPaymentPage() {
 
   return (
     <div className="adm-page max-w-4xl">
-      <AdminPageHeader meta="Organizer" title="Payment QR" subtitle="Players pay you directly for the games you create. Upload your DuitNow or bank QR." />
+      <AdminPageHeader
+        meta={isOrganizer ? 'Organizer' : 'Admin'}
+        title={isOrganizer ? 'Payment QR' : 'My payment QR'}
+        subtitle={isOrganizer
+          ? 'Players pay you directly for the games you create. Upload your DuitNow or bank QR.'
+          : "Players pay you directly for games where you're picked as the host. Other games keep using the club QR."}
+      />
 
       <section className="mt-8" aria-labelledby="qr-heading">
         <SectionTitle id="qr-heading">Your QR code</SectionTitle>

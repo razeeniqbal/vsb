@@ -94,9 +94,9 @@ export function WhatsNew({ preview = false }: { preview?: boolean } = {}) {
             <ol className="mt-6 divide-y divide-ink-600 border-y border-ink-600">
               {items.map((it, i) => (
                 <li key={it.title} className="flex gap-4 py-4">
-                  <span className="font-display text-2xl font-extrabold leading-none text-vsb-500">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="font-display text-2xl font-bold leading-none text-vsb-500">{String(i + 1).padStart(2, '0')}</span>
                   <div>
-                    <p className="font-display text-lg font-bold uppercase tracking-wide text-chalk">{it.title}</p>
+                    <p className="font-display text-lg font-bold text-chalk">{it.title}</p>
                     <p className="mt-1 text-sm text-slate-300">{it.body}</p>
                   </div>
                 </li>
@@ -113,13 +113,13 @@ export function WhatsNew({ preview = false }: { preview?: boolean } = {}) {
             <span className={`h-1 w-6 ${step === 2 ? 'bg-vsb-500' : 'bg-ink-500'}`} />
           </div>
           {step === 1 ? (
-            <button autoFocus onClick={() => setStep(2)} className="v2-btn-primary !px-6 font-display uppercase tracking-wider">
+            <button autoFocus onClick={() => setStep(2)} className="v2-btn-primary !px-6">
               {t('v2.whatsNew.next')} <ArrowRight className="h-4 w-4" aria-hidden />
             </button>
           ) : (
             <div className="flex flex-wrap gap-3">
               <button onClick={close} className="v2-btn-secondary">{t('v2.whatsNew.done')}</button>
-              <Link autoFocus to={avatar ? '/profile#your-game' : '/profile/player'} onClick={close} className="v2-btn-primary !px-6 font-display uppercase tracking-wider">
+              <Link autoFocus to={avatar ? '/profile#your-game' : '/profile/player'} onClick={close} className="v2-btn-primary !px-6">
                 {avatar ? t('v2.whatsNew.openMyVsb') : t('v2.landing.createPlayer')} <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </div>
