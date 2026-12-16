@@ -23,11 +23,30 @@ function json(body: unknown, status = 200) {
 
 // Where tapping it goes. Mirrors notificationPath in src/lib/push.ts.
 function path(type: string, bookingId: string | null, sessionId: string | null): string {
-  if (type === "host_new_booking" || type === "host_receipt" || type === "host_cancellation") {
-    return sessionId ? `/admin/messages?game=${sessionId}` : "/admin/messages";
+  if (["host_new_booking", "host_waitlist", "host_receipt", "host_cancellation"].includes(type)) {
+    if (!sessionId) return "/admin/messages";
+    return `/admin/messages?game=${sessionId}${type === "host_receipt" ? `&receipt=${bookingId}` : ""}`;
   }
   if (type.startsWith("organizer_") || type === "push_on") return "/profile";
   return bookingId ? `/bookings/${bookingId}` : "/bookings";
+}
+
+// The receipt photo for a "Receipt to check" notice. Members can write notices to
+// themselves, so check again here: only an admin, or the organizer who runs that
+// game, gets the photo, and only a file the booker uploaded.
+// deno-lint-ignore no-explicit-any
+async function receiptImage(admin: any, userId: string, b: any): Promise<string | undefined> {
+  const file = b?.receipt_path;
+  if (!file || !file.startsWith(`${b.user_id}/`) || file.includes("..") || !/\.(jpe?g|png|webp)$/i.test(file)) return;
+  const { data: me } = await admin.from("profiles").select("role").eq("id", userId).maybeSingle();
+  if (me?.role !== "admin") {
+    if (me?.role !== "organizer") return;
+    const { data: s } = await admin.from("sessions").select("created_by").eq("id", b.session_id).maybeSingle();
+    if (s?.created_by !== userId) return;
+  }
+  // As long as the notification itself may wait for the phone (TTL below).
+  const { data } = await admin.storage.from("payment-receipts").createSignedUrl(file, 86400);
+  return data?.signedUrl;
 }
 
 Deno.serve(async (req: Request) => {
@@ -61,14 +80,17 @@ Deno.serve(async (req: Request) => {
     if (!subs?.length) return json({ skipped: "no phones" });
 
     const { data: booking } = n.booking_id
-      ? await admin.from("bookings").select("session_id").eq("id", n.booking_id).maybeSingle()
+      ? await admin.from("bookings").select("session_id, user_id, receipt_path").eq("id", n.booking_id).maybeSingle()
       : { data: null };
+
+    const image = n.notification_type === "host_receipt" ? await receiptImage(admin, n.user_id, booking) : undefined;
 
     const payload = JSON.stringify({
       title: String(n.title).slice(0, 120),
       body: String(n.message).slice(0, 600),
       url: path(n.notification_type, n.booking_id, booking?.session_id ?? null),
       tag: notificationId,
+      image,
     });
 
     const results = await Promise.all(subs.map(async (s) => {

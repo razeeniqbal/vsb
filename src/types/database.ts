@@ -68,6 +68,8 @@ export interface Profile {
   wears_glasses: boolean | null;
   /** Last "What's new" announcement dismissed (components/vsb/WhatsNew.tsx). */
   seen_whats_new: string | null;
+  /** Admins only: host notices for every game (the switch is in Messages). */
+  notify_all_games: boolean;
   role: UserRole;
   created_at: string;
   updated_at: string;

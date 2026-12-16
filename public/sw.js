@@ -14,6 +14,7 @@ self.addEventListener('push', (event) => {
     await self.registration.showNotification(data.title || 'VSB', {
       body: data.body || 'You have a new notification.',
       tag: data.tag,
+      image: data.image, // receipt photo, hosts only; iPhones don't show it
       icon: '/assets/vsb/brand/vsb-icon-192.png',
       data: { url: data.url || '/bookings' },
     });

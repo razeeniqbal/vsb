@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Bell, Copy, MessageCircle, Receipt, Send } from 'lucide-react';
+import { Bell, Copy, MessageCircle, Send } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { amountDue, type AdminBooking } from '@/lib/adminBookings';
@@ -11,11 +11,12 @@ import {
   fetchGameBookings, needsReview, owesPayment, sendGameMessage, sendPaymentReminder,
   slotOpenText, slotsLeftText, uniqueBookers, whatsappReminder,
 } from '@/lib/hostMessages';
-import { getReceiptSignedUrl } from '@/lib/receipts';
 import { useConsoleReceipts } from '@/lib/receiptWatch';
 import { buildRosterMessage, fetchSessionRoster } from '@/lib/sessions';
 import { AdminPageHeader, SectionTitle } from '@/components/admin/AdminUI';
 import { BookingDetailSheet } from '@/components/admin/BookingDetailSheet';
+import { AllGamesToggle } from '@/components/admin/AllGamesToggle';
+import { ReceiptPreview } from '@/components/admin/ReceiptPreview';
 import { PushToggle } from '@/components/PushToggle';
 import { Spinner } from '@/components/LoadingScreen';
 
@@ -81,17 +82,20 @@ export default function AdminMessagesPage() {
   // Every time the console checks for receipts, bring this game up to date too.
   useEffect(() => { if (checkedAt) load(true); }, [checkedAt, load]);
 
+  // Opened from a "Receipt to check" notification: go straight to that receipt.
+  const receiptId = params.get('receipt');
+  useEffect(() => {
+    const b = receiptId ? bookings?.find((x) => x.id === receiptId) : undefined;
+    if (!b || !sessionId) return;
+    setSelected(b);
+    setParams({ game: sessionId }, { replace: true });
+  }, [receiptId, bookings, sessionId, setParams]);
+
   const taken = bookings?.length ?? 0;
   useEffect(() => {
     if (!session || edited.current) return; // don't overwrite the host's own edits
     setDraft(groupText === 'open' ? slotOpenText(session) : groupText === 'left' ? slotsLeftText(session, taken) : roster);
   }, [session, groupText, taken, roster]);
-
-  async function viewReceipt(b: AdminBooking) {
-    const url = b.receipt_path ? await getReceiptSignedUrl(b.receipt_path, 3600) : null;
-    if (!url) { show('Failed to load receipt', 'error'); return; }
-    window.open(url, '_blank', 'noopener,noreferrer');
-  }
 
   async function remind(b: AdminBooking) {
     setBusy(b.id);
@@ -120,6 +124,7 @@ export default function AdminMessagesPage() {
         <section className="mt-12 max-w-2xl" aria-labelledby="push-heading">
           <SectionTitle id="push-heading">Phone notifications</SectionTitle>
           {toggle}
+          {profile?.role === 'admin' && <AllGamesToggle />}
         </section>
       )}
     </PushToggle>
@@ -169,14 +174,14 @@ export default function AdminMessagesPage() {
               <ul className="divide-y divide-ink-700">
                 {review.map((b) => (
                   <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-chalk">{bookingDisplayName(b, b.profile)}</p>
-                      <p className="text-sm text-muted">{amountText(b)}{b.receipt_uploaded_at && ` · sent ${formatDateTime(b.receipt_uploaded_at)}`}</p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      {b.receipt_path && <ReceiptPreview path={b.receipt_path} name={bookingDisplayName(b, b.profile)} className="h-16 w-12 object-cover" />}
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-chalk">{bookingDisplayName(b, b.profile)}</p>
+                        <p className="text-sm text-muted">{amountText(b)}{b.receipt_uploaded_at && ` · sent ${formatDateTime(b.receipt_uploaded_at)}`}</p>
+                      </div>
                     </div>
-                    <div className="flex gap-2">
-                      <button onClick={() => viewReceipt(b)} className="adm-btn min-h-[40px]"><Receipt className="h-4 w-4" aria-hidden /> View receipt</button>
-                      <button onClick={() => setSelected(b)} className="adm-btn min-h-[40px]">Approve or reject</button>
-                    </div>
+                    <button onClick={() => setSelected(b)} className="adm-btn min-h-[40px]">Approve or reject</button>
                   </li>
                 ))}
               </ul>

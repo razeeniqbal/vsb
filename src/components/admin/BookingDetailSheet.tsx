@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Receipt, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
 import { bookingDisplayName, formatCurrency, formatDate, formatDateTime, formatTime } from '@/lib/format';
-import { getReceiptSignedUrl } from '@/lib/receipts';
 import { amountDue, confirmBooking, issueRefund, saveAdminNotes, undoConfirmation, updateBookingStatus, type AdminBooking } from '@/lib/adminBookings';
 import { Spinner } from '@/components/LoadingScreen';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
+import { ReceiptPreview } from '@/components/admin/ReceiptPreview';
 import { BookingOpsBadge, PaymentOpsBadge } from '@/components/admin/statusBadges';
 import { useAvatarMap } from '@/lib/avatars';
 
@@ -19,7 +19,6 @@ export function BookingDetailSheet({ booking, onClose, onChanged }: {
 }) {
   const { show } = useToast();
   const [busy, setBusy] = useState(false);
-  const [viewing, setViewing] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [confirmPay, setConfirmPay] = useState(false);
   const [confirmUndo, setConfirmUndo] = useState(false);
@@ -50,15 +49,6 @@ export function BookingDetailSheet({ booking, onClose, onChanged }: {
     show(ok, 'success');
     onChanged();
     onClose();
-  }
-
-  async function viewReceipt() {
-    if (!booking.receipt_path) return;
-    setViewing(true);
-    const url = await getReceiptSignedUrl(booking.receipt_path, 3600);
-    setViewing(false);
-    if (!url) { show('Failed to load receipt', 'error'); return; }
-    window.open(url, '_blank', 'noopener,noreferrer');
   }
 
   async function saveNotes() {
@@ -98,6 +88,14 @@ export function BookingDetailSheet({ booking, onClose, onChanged }: {
             <PaymentOpsBadge booking={booking} />
           </div>
 
+          {booking.receipt_path && (
+            <section>
+              <h3 className="adm-label mb-2">Receipt</h3>
+              <ReceiptPreview path={booking.receipt_path} name={name} className="h-80 w-full object-contain" />
+              <p className="mt-2 text-sm text-muted">{booking.receipt_uploaded_at && `Sent ${formatDateTime(booking.receipt_uploaded_at)}. `}Tap it for full size.</p>
+            </section>
+          )}
+
           <section>
             <h3 className="adm-label mb-2">Player</h3>
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
@@ -131,14 +129,7 @@ export function BookingDetailSheet({ booking, onClose, onChanged }: {
               {unpaid && <p className="text-right text-xs text-muted">Session price now {booking.session.price > 0 ? formatCurrency(booking.session.price) : 'TBC'}</p>}
             </div>
 
-            {booking.receipt_path ? (
-              <div className="mt-4 flex items-center justify-between gap-3 border border-vsb-700 bg-vsb-900/40 p-3 text-sm">
-                <span className="text-vsb-100">{booking.receipt_uploaded_at ? `Receipt uploaded ${formatDateTime(booking.receipt_uploaded_at)}` : 'Receipt uploaded'}</span>
-                <button onClick={viewReceipt} disabled={viewing} className="adm-btn flex-shrink-0"><Receipt className="h-3.5 w-3.5" aria-hidden /> {viewing ? 'Loading…' : 'View receipt'}</button>
-              </div>
-            ) : unpaid && !cancelled ? (
-              <p className="mt-3 text-sm text-slate-400">No receipt uploaded yet.</p>
-            ) : null}
+            {!booking.receipt_path && unpaid && !cancelled && <p className="mt-3 text-sm text-slate-400">No receipt uploaded yet.</p>}
           </section>
 
           {booking.cancelled_at && (

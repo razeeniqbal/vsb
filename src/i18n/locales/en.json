@@ -587,7 +587,7 @@
     "push": {
       "title": "Phone notifications",
       "body": "Get told on this phone or computer when a payment is confirmed, a place opens up for you, or your host sends a message.",
-      "bodyHost": "Get told on this phone or computer when someone books, sends a receipt or cancels in your games.",
+      "bodyHost": "Get told on this phone or computer when someone books, sends a receipt, cancels or moves up the waiting list in your games. Receipts come with the photo on Android; on iPhone, tap to see it.",
       "on": "On for this device",
       "off": "Off for this device",
       "ios": "On iPhone, add VSB to your Home Screen first: tap Share, then Add to Home Screen. Open VSB from there and turn this on.",

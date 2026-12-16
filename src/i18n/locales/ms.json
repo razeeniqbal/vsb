@@ -587,7 +587,7 @@
     "push": {
       "title": "Notifikasi telefon",
       "body": "Dapatkan makluman di telefon atau komputer ini apabila bayaran disahkan, ada tempat kosong untuk anda, atau hos menghantar mesej.",
-      "bodyHost": "Dapatkan makluman di telefon atau komputer ini apabila ada yang menempah, menghantar resit atau membatalkan tempahan dalam permainan anda.",
+      "bodyHost": "Dapatkan makluman di telefon atau komputer ini apabila ada yang menempah, menghantar resit, membatalkan tempahan atau naik dari senarai menunggu dalam permainan anda. Gambar resit dipaparkan terus di Android; di iPhone, tekan notifikasi untuk melihatnya.",
       "on": "Dihidupkan untuk peranti ini",
       "off": "Dimatikan untuk peranti ini",
       "ios": "Di iPhone, tambah VSB ke Skrin Utama dahulu: tekan Kongsi, kemudian Tambah ke Skrin Utama. Buka VSB dari situ dan hidupkan tetapan ini.",
