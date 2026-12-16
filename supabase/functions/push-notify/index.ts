@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { Buffer } from "node:buffer";
 import { createECDH } from "node:crypto";
 import webpush from "npm:web-push@3.6.7";
 
@@ -39,7 +40,8 @@ Deno.serve(async (req: Request) => {
     const privateKey = Deno.env.get("VAPID_PRIVATE_KEY")?.trim();
     if (!privateKey) return json({ skipped: "push is not configured" });
     const pair = createECDH("prime256v1");
-    pair.setPrivateKey(privateKey, "base64url");
+    // Bytes, not text: Supabase's Deno version refuses a string here.
+    pair.setPrivateKey(Buffer.from(privateKey, "base64url"));
     const publicKey = pair.getPublicKey("base64url");
 
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -52,7 +54,8 @@ Deno.serve(async (req: Request) => {
       .gte("created_at", new Date(Date.now() - 10 * 60_000).toISOString())
       .select("user_id, booking_id, notification_type, title, message")
       .maybeSingle();
-    if (!n) return json({ skipped: "nothing to push" });
+    // The public key lets anyone check it matches the site's VITE_VAPID_PUBLIC_KEY.
+    if (!n) return json({ skipped: "nothing to push", publicKey });
 
     const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("user_id", n.user_id);
     if (!subs?.length) return json({ skipped: "no phones" });
