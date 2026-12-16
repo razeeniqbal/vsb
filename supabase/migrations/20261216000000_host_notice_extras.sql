@@ -54,10 +54,12 @@ SET search_path = public
 AS $$
 BEGIN
   -- Starters are added by the host and start Confirmed, so they don't count.
-  -- promote_waitlist books someone in while they are still marked as waiting.
+  -- bookings_leave_waitlist has already marked a waiting player 'Booked' by now
+  -- (row triggers run first), in this same transaction, so updated_at = now().
   PERFORM notify_session_host(
     CASE WHEN EXISTS (SELECT 1 FROM waiting_list w
-                      WHERE w.session_id = n.session_id AND w.user_id = n.user_id AND w.status = 'Waiting')
+                      WHERE w.session_id = n.session_id AND w.user_id = n.user_id
+                        AND w.status = 'Booked' AND w.updated_at = now())
          THEN 'host_waitlist' ELSE 'host_new_booking' END,
     n.session_id, n.user_id, (array_agg(n.id ORDER BY n.is_guest))[1], count(*)::integer)
   FROM new_rows n

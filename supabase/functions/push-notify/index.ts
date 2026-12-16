@@ -32,8 +32,10 @@ function path(type: string, bookingId: string | null, sessionId: string | null):
 }
 
 // The receipt photo for a "Receipt to check" notice. Members can write notices to
-// themselves, so check again here: only an admin, or the organizer who runs that
-// game, gets the photo, and only a file the booker uploaded.
+// themselves and organizers can edit bookings on their games, so check again here:
+// only a file the booker uploaded, and an organizer only gets it when the booking
+// it was uploaded for ({player}/{booking}/file) is on their own game. Same rule
+// as the storage policy receipts_organizer_read.
 // deno-lint-ignore no-explicit-any
 async function receiptImage(admin: any, userId: string, b: any): Promise<string | undefined> {
   const file = b?.receipt_path;
@@ -41,7 +43,9 @@ async function receiptImage(admin: any, userId: string, b: any): Promise<string 
   const { data: me } = await admin.from("profiles").select("role").eq("id", userId).maybeSingle();
   if (me?.role !== "admin") {
     if (me?.role !== "organizer") return;
-    const { data: s } = await admin.from("sessions").select("created_by").eq("id", b.session_id).maybeSingle();
+    const { data: uploadedFor } = await admin.from("bookings").select("session_id").eq("id", file.split("/")[1]).maybeSingle();
+    if (!uploadedFor) return;
+    const { data: s } = await admin.from("sessions").select("created_by").eq("id", uploadedFor.session_id).maybeSingle();
     if (s?.created_by !== userId) return;
   }
   // As long as the notification itself may wait for the phone (TTL below).
