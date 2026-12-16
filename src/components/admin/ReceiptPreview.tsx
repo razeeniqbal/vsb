@@ -15,11 +15,11 @@ export function ReceiptPreview({ path, name, className }: { path: string; name: 
   // renewing: keep showing the picture we have, even if this attempt fails
   const sign = useCallback(async (renewing = false) => {
     const mine = ++request.current;
-    if (!renewing) { setUrl(undefined); setUnreadable(false); }
+    if (!renewing) setUrl(undefined);
     const next = await getReceiptSignedUrl(path, LINK_SECONDS).catch(() => null);
     if (mine !== request.current) return;
     if (next) signedAt.current = Date.now();
-    if (next || !renewing) setUrl(next);
+    if (next || !renewing) { setUrl(next); setUnreadable(false); }
   }, [path]);
 
   useEffect(() => {
