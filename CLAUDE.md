@@ -99,7 +99,9 @@ Two experiences, one design system:
   send push from the client. The switch is per device (`src/lib/push.ts`,
   `PushToggle`) and hidden until `VITE_VAPID_PUBLIC_KEY` is set. `sw.js` has no
   fetch handler on purpose, so it can't serve an old release. New host notice
-  types need `notificationPath` and the function's `path()` updated together;
+  types need `notificationPath` and the function's `path()` updated together. The receipt
+  photo is attached only in `push-notify`, which re-checks that the person is an
+  admin or runs that game;
   a new kind of notice from organizers needs `guard_host_notification`.
 - **Full-width layout.** Player screens run edge to edge: sections use
   `.vsb-gutter` / `.vsb-section` (`padding-inline: clamp(20px, 3vw, 64px)`) and

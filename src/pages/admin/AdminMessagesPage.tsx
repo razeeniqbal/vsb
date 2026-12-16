@@ -1,21 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Bell, Copy, MessageCircle, Receipt, Send } from 'lucide-react';
+import { Bell, Copy, MessageCircle, Send } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { amountDue, type AdminBooking } from '@/lib/adminBookings';
 import { fetchAdminSessions, localToday, type AdminSession } from '@/lib/adminSessions';
-import { useConsoleScope } from '@/lib/consoleScope';
+import { scopeBookings, useConsoleScope } from '@/lib/consoleScope';
 import { bookingDisplayName, formatDateShort, formatDateTime, formatPrice, formatTime } from '@/lib/format';
 import {
   fetchGameBookings, needsReview, owesPayment, sendGameMessage, sendPaymentReminder,
   slotOpenText, slotsLeftText, uniqueBookers, whatsappReminder,
 } from '@/lib/hostMessages';
-import { getReceiptSignedUrl } from '@/lib/receipts';
 import { useConsoleReceipts } from '@/lib/receiptWatch';
 import { buildRosterMessage, fetchSessionRoster } from '@/lib/sessions';
+import { supabase } from '@/lib/supabase';
 import { AdminPageHeader, SectionTitle } from '@/components/admin/AdminUI';
 import { BookingDetailSheet } from '@/components/admin/BookingDetailSheet';
+import { AllGamesToggle } from '@/components/admin/AllGamesToggle';
+import { ReceiptPreview } from '@/components/admin/ReceiptPreview';
 import { PushToggle } from '@/components/PushToggle';
 import { Spinner } from '@/components/LoadingScreen';
 
@@ -39,7 +41,7 @@ export default function AdminMessagesPage() {
   const { receipts, checkedAt, refresh } = useConsoleReceipts();
   const { show } = useToast();
   const [params, setParams] = useSearchParams();
-  const [sessions, setSessions] = useState<AdminSession[] | null>(null);
+  const [allSessions, setAllSessions] = useState<AdminSession[] | null>(null);
   const [bookings, setBookings] = useState<AdminBooking[] | null>(null);
   const [roster, setRoster] = useState('');
   const [failed, setFailed] = useState(false);
@@ -53,11 +55,13 @@ export default function AdminMessagesPage() {
   const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
-    fetchAdminSessions(scope.ownerId).then((all) =>
-      setSessions(all.filter((s) => s.session_date >= localToday() && s.status !== 'Cancelled')));
+    fetchAdminSessions(scope.ownerId).then(setAllSessions);
   }, [scope.ownerId]);
 
-  const session = sessions?.find((s) => s.id === params.get('game')) ?? sessions?.[0];
+  // Upcoming games, plus the one a notification asked for even if it's over.
+  const gameId = params.get('game');
+  const sessions = allSessions?.filter((s) => s.id === gameId || (s.session_date >= localToday() && s.status !== 'Cancelled'));
+  const session = sessions?.find((s) => s.id === gameId) ?? sessions?.[0];
   const sessionId = session?.id;
   const currentId = useRef(sessionId);
   currentId.current = sessionId;
@@ -81,17 +85,27 @@ export default function AdminMessagesPage() {
   // Every time the console checks for receipts, bring this game up to date too.
   useEffect(() => { if (checkedAt) load(true); }, [checkedAt, load]);
 
+  // Opened from a "Receipt to check" notification: go straight to that receipt,
+  // whatever has happened to the game or the booking since.
+  const receiptId = params.get('receipt');
+  useEffect(() => {
+    if (!receiptId) return;
+    let current = true;
+    scopeBookings(supabase.from('bookings').select(scope.bookingSelect).eq('id', receiptId), scope.ownerId).maybeSingle()
+      .then(({ data }: { data: unknown }) => {
+        if (!current) return;
+        if (data) setSelected(data as AdminBooking);
+        else show("Couldn't open that receipt. Look for it in the list.", 'error');
+        setParams(gameId ? { game: gameId } : {}, { replace: true });
+      });
+    return () => { current = false; };
+  }, [receiptId, gameId, scope.bookingSelect, scope.ownerId, setParams, show]);
+
   const taken = bookings?.length ?? 0;
   useEffect(() => {
     if (!session || edited.current) return; // don't overwrite the host's own edits
     setDraft(groupText === 'open' ? slotOpenText(session) : groupText === 'left' ? slotsLeftText(session, taken) : roster);
   }, [session, groupText, taken, roster]);
-
-  async function viewReceipt(b: AdminBooking) {
-    const url = b.receipt_path ? await getReceiptSignedUrl(b.receipt_path, 3600) : null;
-    if (!url) { show('Failed to load receipt', 'error'); return; }
-    window.open(url, '_blank', 'noopener,noreferrer');
-  }
 
   async function remind(b: AdminBooking) {
     setBusy(b.id);
@@ -115,14 +129,18 @@ export default function AdminMessagesPage() {
 
   const header = <AdminPageHeader meta={scope.isOrganizer ? 'My games' : 'Operations'} title="Messages" subtitle="Check receipts, chase payments and message players, one game at a time." />;
   const phone = (
-    <PushToggle host>
-      {(toggle) => (
-        <section className="mt-12 max-w-2xl" aria-labelledby="push-heading">
-          <SectionTitle id="push-heading">Phone notifications</SectionTitle>
-          {toggle}
-        </section>
-      )}
-    </PushToggle>
+    <div className="mt-12 max-w-2xl">
+      <PushToggle host>
+        {(toggle) => (
+          <section aria-labelledby="push-heading">
+            <SectionTitle id="push-heading">Phone notifications</SectionTitle>
+            {toggle}
+          </section>
+        )}
+      </PushToggle>
+      {/* Also decides what shows under the bell, so not only where push works. */}
+      {profile?.role === 'admin' && <AllGamesToggle />}
+    </div>
   );
   if (!session) return <div className="adm-page">{header}<p className="py-12 text-slate-400">No upcoming games. Create one to message its players.</p>{phone}</div>;
 
@@ -169,14 +187,14 @@ export default function AdminMessagesPage() {
               <ul className="divide-y divide-ink-700">
                 {review.map((b) => (
                   <li key={b.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-chalk">{bookingDisplayName(b, b.profile)}</p>
-                      <p className="text-sm text-muted">{amountText(b)}{b.receipt_uploaded_at && ` · sent ${formatDateTime(b.receipt_uploaded_at)}`}</p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      {b.receipt_path && <ReceiptPreview path={b.receipt_path} name={bookingDisplayName(b, b.profile)} className="h-16 w-12 object-cover" />}
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-chalk">{bookingDisplayName(b, b.profile)}</p>
+                        <p className="text-sm text-muted">{amountText(b)}{b.receipt_uploaded_at && ` · sent ${formatDateTime(b.receipt_uploaded_at)}`}</p>
+                      </div>
                     </div>
-                    <div className="flex gap-2">
-                      <button onClick={() => viewReceipt(b)} className="adm-btn min-h-[40px]"><Receipt className="h-4 w-4" aria-hidden /> View receipt</button>
-                      <button onClick={() => setSelected(b)} className="adm-btn min-h-[40px]">Approve or reject</button>
-                    </div>
+                    <button onClick={() => setSelected(b)} className="adm-btn min-h-[40px]">Approve or reject</button>
                   </li>
                 ))}
               </ul>

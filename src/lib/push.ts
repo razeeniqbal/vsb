@@ -29,7 +29,7 @@ const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/
 // Where a notification leads. Mirrors path() in supabase/functions/push-notify
 // (the bell keeps My Games for the player's own bookings).
 export const notificationPath = (type: string) =>
-  ['host_new_booking', 'host_receipt', 'host_cancellation'].includes(type) ? '/admin/messages' : '/bookings';
+  ['host_new_booking', 'host_waitlist', 'host_receipt', 'host_cancellation'].includes(type) ? '/admin/messages' : '/bookings';
 
 function keyBytes(key: string): Uint8Array {
   const raw = atob(key.replace(/-/g, '+').replace(/_/g, '/'));
