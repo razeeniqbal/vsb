@@ -13,8 +13,8 @@ import { defaultPose, isPose, poseBlock, type Pose } from "./pose.ts";
 //                  uploaded by the client next to the photo, pinned by SHA-256)
 //        image 2 = the player's photo (1024x1024 JPEG crop; identity only)
 //      The task is "edit image 1: keep its illustration system, kit and body;
-//      replace the identity with the person in image 2", with high input
-//      fidelity so the master's rendering is preserved, not re-imagined.
+//      replace the identity with the person in image 2". GPT Image 2 and
+//      later keep the input images' look on their own (no input_fidelity).
 //   4. store the 1024x1536 PNG master untouched + a 256px thumbnail in the
 //      public player-avatars bucket, point player_avatars at them
 //   5. ALWAYS delete the source photo (the club keeps no originals)
@@ -30,7 +30,9 @@ import { defaultPose, isPose, poseBlock, type Pose } from "./pose.ts";
 // stats, logo and card frame are drawn live by the app (PlayerCard).
 //
 // Secrets: OPENAI_API_KEY (required). Optional: OPENAI_IMAGE_MODEL
-// (default gpt-image-1.5), OPENAI_IMAGE_QUALITY (default high).
+// (default gpt-image-2.6-sunburst), OPENAI_IMAGE_QUALITY (default high).
+// OpenAI retires image models (gpt-image-1 on 23 Oct 2026, gpt-image-1.5 on
+// 1 Dec 2026, gpt-image-2 on 10 Feb 2027): https://developers.openai.com/api/docs/deprecations
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -43,8 +45,15 @@ const STYLE_VERSION = 3;
 const PROMPT_VERSION = "VSB_PLAYER_V6"; // V6: V5 + glasses from the player's own answer
 // SHA-256 of public/brand/avatar-style-v3.png (production Player #10, lossless).
 const STYLE_SHA256 = "d2c7fd2dcb2686acce39a04f9be6719137b47a9fe5dd90e14f9fd95ab5c44b66";
-const DEFAULT_MODEL = "gpt-image-1.5";
-const FALLBACK_MODEL = "gpt-image-1";
+const DEFAULT_MODEL = "gpt-image-2.6-sunburst";
+const FALLBACK_MODEL = "gpt-image-2.6-flare";
+// Already shut down by OpenAI. A secret still naming one of these is ignored.
+// (gpt-image-2 works until 10 Feb 2027; after that the model fallback below
+// moves to FALLBACK_MODEL.)
+const RETIRED = /^(gpt-image-1(\.5|-mini)?|chatgpt-image-latest)(-\d{4}-\d{2}-\d{2})?$/;
+// input_fidelity only exists on the GPT Image 1 models (OpenAI: "omit it for
+// GPT Image 2 and later").
+const takesFidelity = (model: string) => model.startsWith("gpt-image-1");
 const THUMB_SIZE = 256;
 
 function headwearRule(gender: string | null): string {
@@ -143,7 +152,8 @@ async function callEdit(apiKey: string, model: string, fidelity: boolean, prompt
   form.append("prompt", prompt);
   form.append("image[]", new File([style], "vsb-style-master.png", { type: "image/png" }));
   form.append("image[]", new File([photo], "player-photo.jpg", { type: photo.type || "image/jpeg" }));
-  if (fidelity) form.append("input_fidelity", "high");
+  const sent = fidelity && takesFidelity(model); // what was really asked for
+  if (sent) form.append("input_fidelity", "high");
   form.append("size", "1024x1536"); // tallest portrait offered; matches the master canvas
   form.append("background", "transparent");
   form.append("output_format", "png");
@@ -155,7 +165,7 @@ async function callEdit(apiKey: string, model: string, fidelity: boolean, prompt
     body: form,
   });
   const payload: EditPayload = await res.json().catch(() => ({}));
-  return { ok: res.ok, status: res.status, requestId: res.headers.get("x-request-id"), payload, model, fidelity };
+  return { ok: res.ok, status: res.status, requestId: res.headers.get("x-request-id"), payload, model, fidelity: sent };
 }
 
 Deno.serve(async (req: Request) => {
@@ -220,7 +230,8 @@ Deno.serve(async (req: Request) => {
   }
 
   let requestId: string | null = null;
-  let usedModel = Deno.env.get("OPENAI_IMAGE_MODEL") || DEFAULT_MODEL;
+  const configured = Deno.env.get("OPENAI_IMAGE_MODEL")?.trim();
+  let usedModel = configured && !RETIRED.test(configured) ? configured : DEFAULT_MODEL;
   await admin.from("player_avatar_generations")
     .update({ prompt_version: PROMPT_VERSION, style_version: STYLE_VERSION, model: usedModel })
     .eq("id", generationId);
@@ -252,11 +263,11 @@ Deno.serve(async (req: Request) => {
     if (dlError || !photo) return await fail(`download: ${dlError?.message}`, "We couldn't read your photo. Please upload it again.", 400);
 
     // 3. Edit the style master with the photo as identity reference.
-    trace("started", { generation_id: generationId, user_id: user.id, model: usedModel, input_fidelity: "high", pose, glasses: wearsGlasses });
+    trace("started", { generation_id: generationId, user_id: user.id, model: usedModel, input_fidelity: takesFidelity(usedModel) ? "high" : "n/a", pose, glasses: wearsGlasses });
     let result = await callEdit(apiKey, usedModel, true, prompt, styleBytes, photo);
 
     // Explicit, recorded fallbacks (never a silent switch to text-only):
-    // the model isn't available to this key → gpt-image-1; the model rejects
+    // the model isn't available to this key → FALLBACK_MODEL; the model rejects
     // input_fidelity → retry once without it.
     const errMsg = () => String(result.payload?.error?.message || "");
     if (!result.ok && usedModel !== FALLBACK_MODEL && /model/i.test(errMsg()) && [400, 403, 404].includes(result.status)) {
@@ -296,7 +307,7 @@ Deno.serve(async (req: Request) => {
     if (saveError) return await fail(`save: ${saveError.message}`, "Saving your player failed. Your free generation wasn't used, so please try again.", 500);
 
     await admin.from("player_avatar_generations")
-      .update({ status: "succeeded", output_path: imagePath, source_path: null, provider_request_id: requestId, model: `${usedModel}${result.fidelity ? "" : " (no input_fidelity)"}`, completed_at: new Date().toISOString() })
+      .update({ status: "succeeded", output_path: imagePath, source_path: null, provider_request_id: requestId, model: `${usedModel}${takesFidelity(usedModel) && !result.fidelity ? " (no input_fidelity)" : ""}`, completed_at: new Date().toISOString() })
       .eq("id", generationId);
 
     await removeSource();
