@@ -83,8 +83,9 @@ Two experiences, one design system:
   idempotent, failed attempts don't count) and deletes source photos. Never
   decide entitlement in the client. `VSB_PLAYER_V4` (V3 + no jersey number: VSB has no real numbers, so none is
   ever invented) is an image EDIT
-  (`/v1/images/edits`, `input_fidelity: high`, default model
-  `gpt-image-1.5` with a recorded fallback to `gpt-image-1`): image 1 is the
+  (`/v1/images/edits`, default model `gpt-image-2.6-sunburst` with a recorded
+  fallback to `gpt-image-2.6-flare`; OpenAI retires image models, so check
+  its deprecations page when avatars start failing): image 1 is the
   lossless production Player #10 on the 1024x1536 output canvas
   (`public/brand/avatar-style-v3.png`, pinned by SHA-256), image 2 the photo
   (identity only). The task is "keep image 1's system, swap the identity",
