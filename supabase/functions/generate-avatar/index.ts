@@ -47,8 +47,10 @@ const PROMPT_VERSION = "VSB_PLAYER_V6"; // V6: V5 + glasses from the player's ow
 const STYLE_SHA256 = "d2c7fd2dcb2686acce39a04f9be6719137b47a9fe5dd90e14f9fd95ab5c44b66";
 const DEFAULT_MODEL = "gpt-image-2.6-sunburst";
 const FALLBACK_MODEL = "gpt-image-2.6-flare";
-// Shut down by OpenAI. A secret still naming one of these is ignored.
-const RETIRED = /^(gpt-image-1(\.5|-mini)?|gpt-image-2|chatgpt-image-latest)(-\d{4}-\d{2}-\d{2})?$/;
+// Already shut down by OpenAI. A secret still naming one of these is ignored.
+// (gpt-image-2 works until 10 Feb 2027; after that the model fallback below
+// moves to FALLBACK_MODEL.)
+const RETIRED = /^(gpt-image-1(\.5|-mini)?|chatgpt-image-latest)(-\d{4}-\d{2}-\d{2})?$/;
 // input_fidelity only exists on the GPT Image 1 models (OpenAI: "omit it for
 // GPT Image 2 and later").
 const takesFidelity = (model: string) => model.startsWith("gpt-image-1");
@@ -150,7 +152,8 @@ async function callEdit(apiKey: string, model: string, fidelity: boolean, prompt
   form.append("prompt", prompt);
   form.append("image[]", new File([style], "vsb-style-master.png", { type: "image/png" }));
   form.append("image[]", new File([photo], "player-photo.jpg", { type: photo.type || "image/jpeg" }));
-  if (fidelity && takesFidelity(model)) form.append("input_fidelity", "high");
+  const sent = fidelity && takesFidelity(model); // what was really asked for
+  if (sent) form.append("input_fidelity", "high");
   form.append("size", "1024x1536"); // tallest portrait offered; matches the master canvas
   form.append("background", "transparent");
   form.append("output_format", "png");
@@ -162,7 +165,7 @@ async function callEdit(apiKey: string, model: string, fidelity: boolean, prompt
     body: form,
   });
   const payload: EditPayload = await res.json().catch(() => ({}));
-  return { ok: res.ok, status: res.status, requestId: res.headers.get("x-request-id"), payload, model, fidelity };
+  return { ok: res.ok, status: res.status, requestId: res.headers.get("x-request-id"), payload, model, fidelity: sent };
 }
 
 Deno.serve(async (req: Request) => {
@@ -304,7 +307,7 @@ Deno.serve(async (req: Request) => {
     if (saveError) return await fail(`save: ${saveError.message}`, "Saving your player failed. Your free generation wasn't used, so please try again.", 500);
 
     await admin.from("player_avatar_generations")
-      .update({ status: "succeeded", output_path: imagePath, source_path: null, provider_request_id: requestId, model: `${usedModel}${result.fidelity ? "" : " (no input_fidelity)"}`, completed_at: new Date().toISOString() })
+      .update({ status: "succeeded", output_path: imagePath, source_path: null, provider_request_id: requestId, model: `${usedModel}${takesFidelity(usedModel) && !result.fidelity ? " (no input_fidelity)" : ""}`, completed_at: new Date().toISOString() })
       .eq("id", generationId);
 
     await removeSource();
