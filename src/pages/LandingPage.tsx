@@ -15,11 +15,6 @@ import { MemberShortcuts } from '@/components/vsb/MemberShortcuts';
 import { srcSet, vsbAssets } from '@/lib/vsbAssets';
 import { sessionPath } from '@/lib/site';
 
-// Illustrative VSB characters (production art, via the asset registry). They
-// show the community's variety — never shown as, or in place of, real members.
-// Tallest in the middle, like a team photo.
-const LINEUP = [1, 4, 6, 0, 2, 3, 5].map((i) => vsbAssets.players[i].sm);
-
 export default function LandingPage() {
   const { t } = useTranslation();
   const { profile } = useAuth();
@@ -191,12 +186,14 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
-        {/* Lineup: overlapping, reaching the bottom edge like a team photo */}
-        <div className="relative mt-10 flex items-end justify-center overflow-hidden px-2" aria-hidden>
-          {LINEUP.map(({ src, width, height }, i) => (
-            <img key={src} src={src} alt="" width={width} height={height} loading="lazy" decoding="async"
-              className={`relative -mx-2 h-44 w-auto sm:-mx-3 sm:h-60 lg:-mx-4 lg:h-80 2xl:h-[26rem] ${i === 0 || i === 6 ? 'hidden sm:block' : ''}`}
-              style={{ zIndex: 10 - Math.abs(i - 3) }} />
+        {/* The real club, twice: same people, same spot, one proper and one not. */}
+        <div className="vsb-gutter mt-10 grid gap-3 pb-16 sm:grid-cols-2 lg:mt-14 lg:gap-4 lg:pb-24">
+          {[
+            { photo: vsbAssets.community.thumbs, alt: t('v2.landing.photoThumbsAlt') },
+            { photo: vsbAssets.community.playful, alt: t('v2.landing.photoPlayfulAlt') },
+          ].map(({ photo, alt }) => (
+            <img key={photo.src} src={photo.src} alt={alt} width={photo.width} height={photo.height}
+              loading="lazy" decoding="async" className="block h-auto w-full" />
           ))}
         </div>
       </section>
