@@ -173,6 +173,9 @@ Two experiences, one design system:
   stand-in character (it reads as if they generated it). State art
   (welcome / celebrate / waiting / neutral) is for those moments only; keep
   it out of Admin.
+- **Home's Community section shows real club photos**
+  (`vsbAssets.community`), not characters. The page is public, so only use
+  photos the people in them agreed to.
 - **Gender** shows as blue ♂ / pink ♀ (`src/lib/gender.ts`), always with the
   symbol and a spoken label, only from profile data.
 - **Copy**: no em dashes in UI text; time ranges use `v2.session.timeRange`.

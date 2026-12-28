@@ -57,6 +57,11 @@ export const vsbAssets = {
     // arena sky + lights cropped from the mobile hero (no characters): player card backdrop
     cardArena: img('hero/card-arena.webp', 726, 516),
   },
+  // Real club photos (home page). Real people: only use photos they agreed to.
+  community: {
+    thumbs: img('community/team-thumbs.webp', 608, 456),
+    playful: img('community/team-playful.webp', 608, 456),
+  },
   court: {
     horizontal: img('court/court-horizontal.webp', 2128, 739),
     horizontal1024: img('court/court-horizontal-1024.webp', 1024, 356),
