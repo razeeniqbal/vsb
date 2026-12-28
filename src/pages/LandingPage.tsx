@@ -241,6 +241,10 @@ export default function LandingPage() {
             </li>
           ))}
         </ol>
+        <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ink-600 pt-6 text-slate-300">
+          {t('v2.learn.homeTitle')}
+          <Link to="/learn" className="hub-link">{t('v2.learn.homeLink')} <ArrowRight className="h-5 w-5" aria-hidden /></Link>
+        </p>
 
         <div className="mt-12 grid gap-x-16 border-t border-ink-600 pt-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
           <h3 className="mb-2 font-display text-2xl font-bold text-chalk lg:mt-4">{t('v2.landing.questions')}</h3>

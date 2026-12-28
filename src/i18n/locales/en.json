@@ -567,6 +567,379 @@
     "capacity": {
       "players": "players"
     },
+    "learn": {
+      "nav": "Learn",
+      "play": "Play",
+      "pause": "Pause",
+      "replay": "Watch again",
+      "back": "Previous step",
+      "next": "Next step",
+      "viewCourt": "Court",
+      "viewTop": "Above",
+      "following": "Following",
+      "spot": {
+        "1": "Back right, serving",
+        "2": "Front right",
+        "3": "Front middle",
+        "4": "Front left",
+        "5": "Back left",
+        "6": "Back middle"
+      },
+      "sceneAlt": "3D volleyball court with two teams of six players acting out each step",
+      "simple": "This device can't show the 3D court, so here is the same thing as a drawing.",
+      "diagramAlt": "Court seen from above. Players move clockwise: 2 to 1, 1 to 6, 6 to 5, 5 to 4, 4 to 3, 3 to 2",
+      "steps": {
+        "spots": {
+          "title": "Six spots",
+          "body": "Three players at the front, three at the back. Whoever is in spot 1 serves."
+        },
+        "rally": {
+          "title": "The other team serves",
+          "body": "We pass, set and spike, using up to three touches. The ball lands on their side, so the point is ours."
+        },
+        "rotate": {
+          "title": "We won their serve, so we rotate",
+          "body": "Everyone moves one spot clockwise. The serve is ours now."
+        },
+        "server": {
+          "title": "New server",
+          "body": "The player who moved from 2 to 1 goes behind the line and serves."
+        },
+        "stay": {
+          "title": "Won on our own serve? Stay put",
+          "body": "Nobody rotates, and the same player serves again. We only rotate when we win back the serve."
+        },
+        "lap": {
+          "title": "All the way around",
+          "body": "After six rotations you are back where you started. We play without a libero, so everyone gets a turn at the front and the back."
+        },
+        "serve": {
+          "title": "The serve",
+          "body": "Every rally starts with a serve from behind the end line. The ball has to go over the net. In a jump serve you take off behind the line, and landing inside is fine."
+        },
+        "pass": {
+          "title": "First touch: pass",
+          "body": "Bend your knees, keep your arms straight and together, and send the ball up towards the net."
+        },
+        "set": {
+          "title": "Second touch: set",
+          "body": "The setter plays the ball high near the net with their fingertips, so a teammate can attack it."
+        },
+        "spike": {
+          "title": "Third touch: spike",
+          "body": "Run in, jump, and hit the ball down over the net. This is the last touch you get."
+        },
+        "point": {
+          "title": "Point",
+          "body": "The ball hits the floor on their side, so we score. The team that wins the rally always serves next."
+        },
+        "block": {
+          "title": "The block",
+          "body": "Front players can jump at the net to stop a spike. A block doesn't count as one of your three touches."
+        },
+        "lineIn": {
+          "title": "On the line is in",
+          "body": "If any part of the ball touches the line, it's in."
+        },
+        "lineOut": {
+          "title": "Past the line is out",
+          "body": "The ball lands completely outside the line. The other team gets the point."
+        },
+        "foot": {
+          "title": "Stepping on the line to serve",
+          "body": "Stay behind the end line until you've hit the ball. After that you can step in."
+        },
+        "net": {
+          "title": "Touching the net",
+          "body": "Don't touch the net while you're playing the ball. After a spike, land and stop before you reach it."
+        },
+        "four": {
+          "title": "Four touches",
+          "body": "A team gets three touches. The ball has to go over on the third, so the fourth is a fault."
+        },
+        "double": {
+          "title": "Same player twice in a row",
+          "body": "You can't touch the ball twice in a row. Let a teammate take the next one. The only exception is right after you block."
+        },
+        "everyRally": {
+          "title": "Every rally is worth a point",
+          "body": "It doesn't matter who served. Whoever wins the rally gets one point."
+        },
+        "winServe": {
+          "title": "Win their serve, get the serve",
+          "body": "If they served and we win the rally, we get the point and the next serve. Then we rotate one spot."
+        },
+        "to25": {
+          "title": "First to 25 wins the set",
+          "body": "A set is one round of the match. The first team to 25 points takes it."
+        },
+        "twoAhead": {
+          "title": "You need to be two ahead",
+          "body": "At 24 all, 25 isn't enough. Keep playing until one team leads by two, like 26 to 24."
+        },
+        "sets": {
+          "title": "First to three sets wins",
+          "body": "A full match is the best of five. If it goes to a fifth set, that one is only to 15, still two ahead. Casual games are often shorter, so ask your host."
+        },
+        "jobs": {
+          "title": "Four jobs, six players",
+          "body": "One setter, two outsides, two middles and one opposite. A spot is where you stand, and it changes when you rotate. A job stays with you."
+        },
+        "setter": {
+          "title": "Setter",
+          "body": "Takes the second touch and chooses who attacks. Good hands and quick feet matter most."
+        },
+        "outside": {
+          "title": "Outside hitter",
+          "body": "Attacks from the left and passes a lot too. Here they pass the ball, then run in and hit it."
+        },
+        "middle": {
+          "title": "Middle",
+          "body": "Hits quick, low sets near the setter and leads the block at the net."
+        },
+        "opposite": {
+          "title": "Opposite",
+          "body": "Attacks from the right and blocks the other team's outside hitter. Plays opposite the setter in the rotation."
+        },
+        "pairs": {
+          "title": "Same jobs stand opposite each other",
+          "body": "Watch the lines. When one middle goes to the back, the other comes to the front, so each row always has a mix."
+        },
+        "switch": {
+          "title": "Swap to your favourite side",
+          "body": "Once the serve is hit, front players can trade places. The outside goes left and the opposite goes right."
+        },
+        "s66": {
+          "title": "6-6: everyone sets",
+          "body": "Whoever is front middle is the setter. No fixed jobs, so everyone tries everything. The easiest one for fun games."
+        },
+        "s66turn": {
+          "title": "6-6: rotate, new setter",
+          "body": "Each time you rotate, the next player moves into front middle and takes over."
+        },
+        "s42": {
+          "title": "4-2: two setters, the front one sets",
+          "body": "Four hitters and two setters. The setter is already at the net, so there is little running. A good next step after 6-6."
+        },
+        "s42turn": {
+          "title": "4-2: they take turns",
+          "body": "The two setters stand opposite each other. When one rotates to the back, the other reaches the front."
+        },
+        "s62": {
+          "title": "6-2: two setters, the back one sets",
+          "body": "The setter runs up from the back row, so all three front players can attack. The front setter hits instead."
+        },
+        "s51back": {
+          "title": "5-1: one setter, now at the back",
+          "body": "The same person sets the whole game. From the back row they have three front hitters to choose from."
+        },
+        "s51front": {
+          "title": "5-1: one setter, now at the front",
+          "body": "Now there are only two front hitters, so a back player often attacks too. For fun games, pick 6-6 or 4-2. 5-1 suits a team that plays together often."
+        },
+        "sides": {
+          "title": "Stay between your neighbours",
+          "body": "When the other team serves, keep the left to right order in your row. Front row with front row, back row with back row."
+        },
+        "frontBack": {
+          "title": "Stay behind your front player",
+          "body": "Each back player can't be closer to the net than the player in front of them: 5 behind 4, 6 behind 3, 1 behind 2."
+        },
+        "loose": {
+          "title": "You don't need straight lines",
+          "body": "This looks messy, but it's legal. Only the order counts, and it is judged by where your feet are."
+        },
+        "overlap": {
+          "title": "Out of order is a fault",
+          "body": "Two back players swapped sides too early. When the serve is hit, the other team gets the point."
+        },
+        "goAnywhere": {
+          "title": "After the serve, go anywhere",
+          "body": "As soon as the ball is hit, the order no longer matters. The setter runs to the net and everyone goes to their job."
+        },
+        "servingFree": {
+          "title": "Serving? Stand where you like",
+          "body": "In the 2025 to 2028 rules only the receiving team must be in order. The serving order still counts. Some games use the older rule, so check with your host."
+        },
+        "wShape": {
+          "title": "Five passers in a W",
+          "body": "Three in front, two behind in the gaps. The setter waits at the net. Simple and good for beginners."
+        },
+        "wPass": {
+          "title": "Pass towards the setter",
+          "body": "The closest player passes high towards the net. The setter is already there."
+        },
+        "mine": {
+          "title": "Between two players? Call it",
+          "body": "Shout \"mine\" early and loudly. The other player steps back to give you room."
+        },
+        "three": {
+          "title": "Three passers",
+          "body": "Your best three passers cover the whole court. The others stay out of the way and get ready to attack."
+        },
+        "hidden": {
+          "title": "Setter coming from the back",
+          "body": "The setter waits just behind the front right player, then runs to the net once the serve is hit."
+        },
+        "ready": {
+          "title": "Ready position",
+          "body": "Feet wide, knees bent, weight forward and hands out in front. Make a tiny hop as the other team hits, so you can move either way."
+        },
+        "base": {
+          "title": "Start from here",
+          "body": "Three close to the net, ready to block. Two at the sides and one deep in the middle."
+        },
+        "perimeter": {
+          "title": "They attack from their left",
+          "body": "Two players block together. The front left player drops back, and the rest guard the edges, where the ball goes past the block."
+        },
+        "cover": {
+          "title": "Cover your own hitter",
+          "body": "A blocked ball comes straight back down. Stay low and close behind your hitter to save it."
+        },
+        "floatServe": {
+          "title": "Serve",
+          "body": "Low toss in front of your hitting arm. Step, then hit the middle of the ball with a firm, flat hand."
+        },
+        "jumpServe": {
+          "title": "Jump serve",
+          "body": "Toss high and forward, run in like a spike, and take off behind the line. Learn the standing serve first."
+        },
+        "passUp": {
+          "title": "Pass",
+          "body": "Get behind the ball. Arms straight and together, and lift with your legs instead of swinging your arms."
+        },
+        "setUp": {
+          "title": "Set",
+          "body": "Hands above your forehead in the shape of the ball. Touch it with your fingertips, then stretch arms and legs together."
+        },
+        "approach": {
+          "title": "Spike",
+          "body": "Slow first, fast at the end. Swing both arms back, jump, then hit the ball high and in front of you."
+        },
+        "blockUp": {
+          "title": "Block",
+          "body": "Hands up early. Jump just after the hitter, reach over the net and keep your fingers firm."
+        },
+        "high": {
+          "title": "High ball to the left",
+          "body": "The most common attack. The high set gives the hitter time to run in, even after a bad pass."
+        },
+        "quick": {
+          "title": "Quick middle",
+          "body": "The middle is already jumping as the ball is set, so blockers have almost no time. It needs a good pass."
+        },
+        "backSet": {
+          "title": "Behind the setter",
+          "body": "The setter plays the ball backwards to the right side. Blockers often go the wrong way."
+        },
+        "backRow": {
+          "title": "From the back row",
+          "body": "A back player can spike too, but must jump from behind the 3 metre line. Landing in front of it is fine."
+        },
+        "tip": {
+          "title": "Tip",
+          "body": "Two blockers up? Play it softly over their hands into the empty space behind them."
+        },
+        "wipe": {
+          "title": "Off the block and out",
+          "body": "Hit the blocker's outside hand on purpose. The ball flies out, they touched it last, and it's your point."
+        }
+      },
+      "homeTitle": "New to volleyball?",
+      "homeLink": "Learn how to play",
+      "hint": "Tap any player to follow them, then choose Player to see through their eyes. Drag to look around. Pinch, scroll or use + and − to zoom.",
+      "reverse": "Play backwards",
+      "slow": "Half speed",
+      "timeline": "Lesson position",
+      "stepOf": "Step {{n}} of {{total}}: {{title}}",
+      "loading": "Setting up the court",
+      "lessons": {
+        "rotation": {
+          "title": "How rotation works",
+          "intro": "When to rotate, where to go, and who serves next."
+        },
+        "rally": {
+          "title": "How a rally works",
+          "intro": "Three touches to send the ball back, shown one at a time in slow motion."
+        },
+        "mistakes": {
+          "title": "Common mistakes",
+          "intro": "Six calls that come up in nearly every game."
+        },
+        "points": {
+          "title": "Points and sets",
+          "intro": "How you score, and when a set is over."
+        },
+        "positions": {
+          "title": "Positions",
+          "intro": "The setter, outside, middle and opposite, and what each one does."
+        },
+        "styles": {
+          "title": "Rotation styles",
+          "intro": "6-6, 4-2, 6-2 and 5-1: four ways to decide who sets."
+        },
+        "order": {
+          "title": "Where to stand before the serve",
+          "intro": "Who has to be left, right, in front or behind, and when you can move."
+        },
+        "receive": {
+          "title": "Receiving serve",
+          "intro": "Ways to line up so nobody leaves a gap."
+        },
+        "defence": {
+          "title": "Defence",
+          "intro": "Where to be when the other team attacks."
+        },
+        "skills": {
+          "title": "Skills up close",
+          "intro": "Serve, pass, set, spike and block in slow motion."
+        },
+        "attacks": {
+          "title": "Ways to attack",
+          "intro": "Six ways to finish a rally."
+        }
+      },
+      "hud": {
+        "serve": "Serve",
+        "touch1": "Touch 1 of 3",
+        "touch2": "Touch 2 of 3",
+        "touch3": "Touch 3 of 3",
+        "touch4": "Touch 4: fault",
+        "point": "Our point",
+        "block": "Block",
+        "in": "In",
+        "out": "Out",
+        "fault": "Fault",
+        "free": "Free to move",
+        "dig": "Dig",
+        "covered": "Covered"
+      },
+      "viewEyes": "Player",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "unpick": "Stop following this player",
+      "homePlayer": "Our team, spot {{n}}",
+      "awayPlayer": "Other team, spot {{n}}",
+      "listTitle": "Learn volleyball",
+      "listIntro": "Short 3D lessons you can pause, rewind and look at from any side. New here? Start at the top.",
+      "steps_n": "{{n}} steps",
+      "allLessons": "All lessons",
+      "nextLesson": "Next lesson",
+      "simpleText": "This device can't show the 3D court, but every step is explained here.",
+      "groups": {
+        "start": "Start here",
+        "team": "Play as a team",
+        "better": "Get better"
+      },
+      "tags": {
+        "setter": "Setter",
+        "outside": "Outside",
+        "middle": "Middle",
+        "opposite": "Opposite",
+        "mine": "Mine!"
+      }
+    },
     "nav": {
       "myVsb": "My VSB",
       "myPlayerCard": "My player card",

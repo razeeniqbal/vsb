@@ -567,6 +567,379 @@
     "capacity": {
       "players": "pemain"
     },
+    "learn": {
+      "nav": "Belajar",
+      "play": "Main",
+      "pause": "Jeda",
+      "replay": "Tonton semula",
+      "back": "Langkah sebelumnya",
+      "next": "Langkah seterusnya",
+      "viewCourt": "Gelanggang",
+      "viewTop": "Atas",
+      "following": "Mengikuti",
+      "spot": {
+        "1": "Belakang kanan, servis",
+        "2": "Depan kanan",
+        "3": "Depan tengah",
+        "4": "Depan kiri",
+        "5": "Belakang kiri",
+        "6": "Belakang tengah"
+      },
+      "sceneAlt": "Gelanggang bola tampar 3D dengan dua pasukan enam pemain yang melakonkan setiap langkah",
+      "simple": "Peranti ini tidak dapat memaparkan gelanggang 3D, jadi ini lukisan untuk perkara yang sama.",
+      "diagramAlt": "Gelanggang dilihat dari atas. Pemain bergerak ikut arah jam: 2 ke 1, 1 ke 6, 6 ke 5, 5 ke 4, 4 ke 3, 3 ke 2",
+      "steps": {
+        "spots": {
+          "title": "Enam posisi",
+          "body": "Tiga pemain di depan, tiga di belakang. Pemain di posisi 1 akan servis."
+        },
+        "rally": {
+          "title": "Pasukan lawan servis",
+          "body": "Kita hantar, set dan spike, paling banyak tiga sentuhan. Bola jatuh di sebelah mereka, jadi mata milik kita."
+        },
+        "rotate": {
+          "title": "Kita menang servis mereka, jadi kita berputar",
+          "body": "Semua bergerak satu posisi ikut arah jam. Sekarang giliran kita servis."
+        },
+        "server": {
+          "title": "Pemain servis baharu",
+          "body": "Pemain yang bergerak dari 2 ke 1 pergi ke belakang garisan dan servis."
+        },
+        "stay": {
+          "title": "Menang servis sendiri? Kekal",
+          "body": "Tiada siapa berputar, dan pemain yang sama servis lagi. Kita hanya berputar apabila memenangi semula servis."
+        },
+        "lap": {
+          "title": "Satu pusingan penuh",
+          "body": "Selepas enam putaran, anda kembali ke tempat asal. Kita main tanpa libero, jadi semua orang merasa main di depan dan belakang."
+        },
+        "serve": {
+          "title": "Servis",
+          "body": "Setiap rali bermula dengan servis dari belakang garisan akhir. Bola mesti melepasi jaring. Untuk servis lompat, lompat dari belakang garisan. Mendarat di dalam gelanggang dibenarkan."
+        },
+        "pass": {
+          "title": "Sentuhan pertama: hantar",
+          "body": "Bengkokkan lutut, luruskan dan rapatkan tangan, kemudian hantar bola tinggi ke arah jaring."
+        },
+        "set": {
+          "title": "Sentuhan kedua: set",
+          "body": "Setter menolak bola tinggi berhampiran jaring dengan hujung jari, supaya rakan boleh menyerang."
+        },
+        "spike": {
+          "title": "Sentuhan ketiga: spike",
+          "body": "Lari masuk, lompat, dan pukul bola ke bawah melepasi jaring. Ini sentuhan terakhir anda."
+        },
+        "point": {
+          "title": "Mata",
+          "body": "Bola jatuh di lantai sebelah mereka, jadi kita dapat mata. Pasukan yang menang rali akan servis seterusnya."
+        },
+        "block": {
+          "title": "Block",
+          "body": "Pemain depan boleh melompat di jaring untuk menghalang spike. Block tidak dikira sebagai satu daripada tiga sentuhan."
+        },
+        "lineIn": {
+          "title": "Kena garisan dikira masuk",
+          "body": "Jika mana-mana bahagian bola menyentuh garisan, bola itu masuk."
+        },
+        "lineOut": {
+          "title": "Melepasi garisan dikira keluar",
+          "body": "Bola jatuh sepenuhnya di luar garisan. Pasukan lawan dapat mata."
+        },
+        "foot": {
+          "title": "Memijak garisan semasa servis",
+          "body": "Kekal di belakang garisan akhir sehingga anda memukul bola. Selepas itu, baru boleh melangkah masuk."
+        },
+        "net": {
+          "title": "Menyentuh jaring",
+          "body": "Jangan sentuh jaring semasa bermain bola. Selepas spike, mendarat dan berhenti sebelum terkena jaring."
+        },
+        "four": {
+          "title": "Empat sentuhan",
+          "body": "Satu pasukan ada tiga sentuhan. Bola mesti melepasi jaring pada sentuhan ketiga, jadi yang keempat adalah kesalahan."
+        },
+        "double": {
+          "title": "Pemain sama dua kali berturut-turut",
+          "body": "Anda tidak boleh menyentuh bola dua kali berturut-turut. Biar rakan mengambil bola seterusnya. Pengecualian hanya sejurus selepas block."
+        },
+        "everyRally": {
+          "title": "Setiap rali bernilai satu mata",
+          "body": "Tidak kira siapa yang servis. Pasukan yang menang rali mendapat satu mata."
+        },
+        "winServe": {
+          "title": "Menang servis lawan, dapat servis",
+          "body": "Jika mereka servis dan kita menang rali, kita dapat mata dan servis seterusnya. Kemudian kita berputar satu posisi."
+        },
+        "to25": {
+          "title": "Pasukan pertama dapat 25 menang set",
+          "body": "Satu set ialah satu pusingan perlawanan. Pasukan pertama yang mencapai 25 mata memenanginya."
+        },
+        "twoAhead": {
+          "title": "Mesti mendahului dua mata",
+          "body": "Jika 24 sama, 25 belum cukup. Teruskan sehingga satu pasukan mendahului dua mata, contohnya 26 lawan 24."
+        },
+        "sets": {
+          "title": "Menang tiga set dahulu",
+          "body": "Perlawanan penuh ialah terbaik daripada lima set. Set kelima hanya sampai 15, masih perlu mendahului dua mata. Permainan santai selalunya lebih pendek, jadi tanya hos anda."
+        },
+        "jobs": {
+          "title": "Empat tugas, enam pemain",
+          "body": "Seorang setter, dua outside, dua middle dan seorang opposite. Tempat berdiri berubah apabila berputar. Tugas anda tetap sama."
+        },
+        "setter": {
+          "title": "Setter",
+          "body": "Mengambil sentuhan kedua dan memilih siapa yang menyerang. Tangan yang lembut dan kaki yang pantas paling penting."
+        },
+        "outside": {
+          "title": "Outside hitter",
+          "body": "Menyerang dari kiri dan banyak menghantar bola juga. Di sini mereka menghantar bola, kemudian lari masuk dan memukulnya."
+        },
+        "middle": {
+          "title": "Middle",
+          "body": "Memukul set yang pantas dan rendah berhampiran setter, dan mengetuai block di jaring."
+        },
+        "opposite": {
+          "title": "Opposite",
+          "body": "Menyerang dari kanan dan menghalang outside hitter lawan. Berada bertentangan dengan setter dalam putaran."
+        },
+        "pairs": {
+          "title": "Tugas yang sama berdiri bertentangan",
+          "body": "Lihat garisan. Apabila seorang middle ke belakang, seorang lagi ke depan, jadi setiap barisan sentiasa seimbang."
+        },
+        "switch": {
+          "title": "Tukar ke sisi pilihan anda",
+          "body": "Selepas servis dipukul, pemain depan boleh bertukar tempat. Outside ke kiri dan opposite ke kanan."
+        },
+        "s66": {
+          "title": "6-6: semua orang set",
+          "body": "Sesiapa di depan tengah menjadi setter. Tiada tugas tetap, jadi semua orang mencuba semuanya. Paling mudah untuk main santai."
+        },
+        "s66turn": {
+          "title": "6-6: berputar, setter baharu",
+          "body": "Setiap kali berputar, pemain seterusnya masuk ke depan tengah dan mengambil alih."
+        },
+        "s42": {
+          "title": "4-2: dua setter, yang di depan set",
+          "body": "Empat pemukul dan dua setter. Setter sudah berada di jaring, jadi kurang berlari. Langkah seterusnya yang baik selepas 6-6."
+        },
+        "s42turn": {
+          "title": "4-2: mereka bergilir",
+          "body": "Dua setter berdiri bertentangan. Apabila seorang berputar ke belakang, seorang lagi sampai ke depan."
+        },
+        "s62": {
+          "title": "6-2: dua setter, yang di belakang set",
+          "body": "Setter berlari dari barisan belakang, jadi ketiga-tiga pemain depan boleh menyerang. Setter di depan pula memukul."
+        },
+        "s51back": {
+          "title": "5-1: seorang setter, kini di belakang",
+          "body": "Orang yang sama set sepanjang permainan. Dari barisan belakang, ada tiga pemukul depan untuk dipilih."
+        },
+        "s51front": {
+          "title": "5-1: seorang setter, kini di depan",
+          "body": "Sekarang hanya ada dua pemukul depan, jadi pemain belakang selalu turut menyerang. Untuk main santai, pilih 6-6 atau 4-2. 5-1 sesuai untuk pasukan yang selalu bermain bersama."
+        },
+        "sides": {
+          "title": "Kekal di antara jiran anda",
+          "body": "Apabila lawan servis, kekalkan susunan kiri ke kanan dalam barisan anda. Barisan depan dengan depan, belakang dengan belakang."
+        },
+        "frontBack": {
+          "title": "Kekal di belakang pemain depan anda",
+          "body": "Pemain belakang tidak boleh lebih dekat dengan jaring daripada pemain di depannya: 5 di belakang 4, 6 di belakang 3, 1 di belakang 2."
+        },
+        "loose": {
+          "title": "Tidak perlu garisan lurus",
+          "body": "Nampak bersepah, tetapi dibenarkan. Hanya susunan yang dikira, berdasarkan kedudukan kaki anda."
+        },
+        "overlap": {
+          "title": "Salah susunan ialah kesalahan",
+          "body": "Dua pemain belakang bertukar sisi terlalu awal. Sebaik servis dipukul, pasukan lawan mendapat mata."
+        },
+        "goAnywhere": {
+          "title": "Selepas servis, bebas ke mana-mana",
+          "body": "Sebaik bola dipukul, susunan tidak lagi penting. Setter lari ke jaring dan semua orang pergi ke tugas masing-masing."
+        },
+        "servingFree": {
+          "title": "Pasukan servis? Berdiri di mana-mana",
+          "body": "Dalam peraturan 2025 hingga 2028, hanya pasukan penerima perlu ikut susunan. Giliran servis masih dikira. Ada permainan yang guna peraturan lama, jadi tanya hos anda."
+        },
+        "wShape": {
+          "title": "Lima penerima berbentuk W",
+          "body": "Tiga di depan, dua di belakang mengisi ruang. Setter menunggu di jaring. Mudah dan sesuai untuk pemain baharu."
+        },
+        "wPass": {
+          "title": "Hantar ke arah setter",
+          "body": "Pemain paling dekat menghantar bola tinggi ke arah jaring. Setter sudah menunggu di sana."
+        },
+        "mine": {
+          "title": "Di antara dua pemain? Jerit",
+          "body": "Jerit \"saya\" awal dan kuat. Pemain lain berundur untuk memberi ruang."
+        },
+        "three": {
+          "title": "Tiga penerima",
+          "body": "Tiga penerima terbaik menjaga seluruh gelanggang. Yang lain memberi laluan dan bersedia menyerang."
+        },
+        "hidden": {
+          "title": "Setter dari belakang",
+          "body": "Setter menunggu betul-betul di belakang pemain depan kanan, kemudian lari ke jaring sebaik servis dipukul."
+        },
+        "ready": {
+          "title": "Posisi bersedia",
+          "body": "Kaki dibuka, lutut dibengkokkan, berat ke depan dan tangan di hadapan. Lompat kecil semasa lawan memukul supaya mudah bergerak ke mana-mana arah."
+        },
+        "base": {
+          "title": "Mula dari sini",
+          "body": "Tiga dekat jaring, bersedia untuk block. Dua di sisi dan seorang jauh di tengah."
+        },
+        "perimeter": {
+          "title": "Mereka menyerang dari kiri mereka",
+          "body": "Dua pemain block bersama. Pemain depan kiri berundur, dan yang lain menjaga tepi, tempat bola melepasi block."
+        },
+        "cover": {
+          "title": "Lindungi pemukul sendiri",
+          "body": "Bola yang di-block jatuh terus ke bawah. Rendahkan badan dan rapat di belakang pemukul untuk menyelamatkannya."
+        },
+        "floatServe": {
+          "title": "Servis",
+          "body": "Lambung rendah di depan tangan yang memukul. Melangkah, kemudian pukul tengah bola dengan tapak tangan yang tegap dan rata."
+        },
+        "jumpServe": {
+          "title": "Servis lompat",
+          "body": "Lambung tinggi ke depan, lari masuk seperti spike, dan lompat dari belakang garisan. Kuasai servis berdiri dahulu."
+        },
+        "passUp": {
+          "title": "Hantar bola",
+          "body": "Berada di belakang bola. Tangan lurus dan rapat, dan tolak dengan kaki, bukan menghayun tangan."
+        },
+        "setUp": {
+          "title": "Set",
+          "body": "Tangan di atas dahi mengikut bentuk bola. Sentuh dengan hujung jari, kemudian luruskan tangan dan kaki serentak."
+        },
+        "approach": {
+          "title": "Spike",
+          "body": "Perlahan dahulu, pantas di hujung. Hayun kedua-dua tangan ke belakang, lompat, kemudian pukul bola tinggi di hadapan anda."
+        },
+        "blockUp": {
+          "title": "Block",
+          "body": "Angkat tangan awal. Lompat sejurus selepas pemukul, capai melepasi jaring dan tegapkan jari."
+        },
+        "high": {
+          "title": "Bola tinggi ke kiri",
+          "body": "Serangan paling biasa. Set tinggi memberi pemukul masa untuk lari masuk, walaupun hantaran kurang baik."
+        },
+        "quick": {
+          "title": "Serangan pantas tengah",
+          "body": "Middle sudah melompat semasa bola di-set, jadi penghalang hampir tiada masa. Perlu hantaran yang baik."
+        },
+        "backSet": {
+          "title": "Di belakang setter",
+          "body": "Setter menghantar bola ke belakang, ke sebelah kanan. Penghalang selalu tersilap arah."
+        },
+        "backRow": {
+          "title": "Dari barisan belakang",
+          "body": "Pemain belakang juga boleh spike, tetapi mesti melompat dari belakang garisan 3 meter. Mendarat di depannya dibenarkan."
+        },
+        "tip": {
+          "title": "Tip",
+          "body": "Dua penghalang? Tolak perlahan melepasi tangan mereka ke ruang kosong di belakang."
+        },
+        "wipe": {
+          "title": "Kena block dan keluar",
+          "body": "Sengaja pukul ke tangan luar penghalang. Bola terkeluar, mereka sentuh terakhir, dan mata milik anda."
+        }
+      },
+      "homeTitle": "Baru dengan bola tampar?",
+      "homeLink": "Belajar cara bermain",
+      "hint": "Tekan mana-mana pemain untuk mengikutinya, kemudian pilih Pemain untuk melihat dari matanya. Leret untuk melihat sekeliling. Cubit, skrol atau guna + dan − untuk zum.",
+      "reverse": "Main ke belakang",
+      "slow": "Separuh laju",
+      "timeline": "Kedudukan pelajaran",
+      "stepOf": "Langkah {{n}} daripada {{total}}: {{title}}",
+      "loading": "Menyediakan gelanggang",
+      "lessons": {
+        "rotation": {
+          "title": "Cara putaran berfungsi",
+          "intro": "Bila perlu berputar, ke mana perlu pergi, dan siapa servis seterusnya."
+        },
+        "rally": {
+          "title": "Cara rali berfungsi",
+          "intro": "Tiga sentuhan untuk memulangkan bola, ditunjukkan satu demi satu secara perlahan."
+        },
+        "mistakes": {
+          "title": "Kesalahan biasa",
+          "intro": "Enam keputusan yang berlaku dalam hampir setiap permainan."
+        },
+        "points": {
+          "title": "Mata dan set",
+          "intro": "Cara mendapat mata, dan bila satu set tamat."
+        },
+        "positions": {
+          "title": "Posisi pemain",
+          "intro": "Setter, outside, middle dan opposite, serta tugas masing-masing."
+        },
+        "styles": {
+          "title": "Gaya putaran",
+          "intro": "6-6, 4-2, 6-2 dan 5-1: empat cara menentukan siapa yang set."
+        },
+        "order": {
+          "title": "Tempat berdiri sebelum servis",
+          "intro": "Siapa perlu berada di kiri, kanan, depan atau belakang, dan bila boleh bergerak."
+        },
+        "receive": {
+          "title": "Menerima servis",
+          "intro": "Cara menyusun pemain supaya tiada ruang kosong."
+        },
+        "defence": {
+          "title": "Pertahanan",
+          "intro": "Tempat anda perlu berada apabila lawan menyerang."
+        },
+        "skills": {
+          "title": "Kemahiran dari dekat",
+          "intro": "Servis, hantar, set, spike dan block secara perlahan."
+        },
+        "attacks": {
+          "title": "Cara menyerang",
+          "intro": "Enam cara menamatkan rali."
+        }
+      },
+      "hud": {
+        "serve": "Servis",
+        "touch1": "Sentuhan 1 daripada 3",
+        "touch2": "Sentuhan 2 daripada 3",
+        "touch3": "Sentuhan 3 daripada 3",
+        "touch4": "Sentuhan 4: salah",
+        "point": "Mata kita",
+        "block": "Block",
+        "in": "Masuk",
+        "out": "Keluar",
+        "fault": "Salah",
+        "free": "Bebas bergerak",
+        "dig": "Dig",
+        "covered": "Dilindungi"
+      },
+      "viewEyes": "Pemain",
+      "zoomIn": "Zum masuk",
+      "zoomOut": "Zum keluar",
+      "unpick": "Berhenti mengikuti pemain ini",
+      "homePlayer": "Pasukan kita, posisi {{n}}",
+      "awayPlayer": "Pasukan lawan, posisi {{n}}",
+      "listTitle": "Belajar bola tampar",
+      "listIntro": "Pelajaran 3D ringkas yang boleh dijeda, diundur dan dilihat dari mana-mana sudut. Baru bermula? Mulakan dari atas.",
+      "steps_n": "{{n}} langkah",
+      "allLessons": "Semua pelajaran",
+      "nextLesson": "Pelajaran seterusnya",
+      "simpleText": "Peranti ini tidak dapat memaparkan gelanggang 3D, tetapi setiap langkah diterangkan di sini.",
+      "groups": {
+        "start": "Mula di sini",
+        "team": "Main sebagai pasukan",
+        "better": "Tingkatkan permainan"
+      },
+      "tags": {
+        "setter": "Setter",
+        "outside": "Outside",
+        "middle": "Middle",
+        "opposite": "Opposite",
+        "mine": "Saya!"
+      }
+    },
     "nav": {
       "myVsb": "VSB Saya",
       "myPlayerCard": "Kad pemain saya",
