@@ -10,8 +10,8 @@ Player-facing screens are being moved onto the VSB V2 brand (dark, athletic,
 community-first). Source of truth: `VSB_V2_Revamp_PRD.md` (kept outside the repo).
 Two experiences, one design system:
 - **VSB Play** (`PlayShell` in App.tsx): public + player screens — navbar,
-  footer, mobile tab bar. Primary nav is SESSIONS · COMMUNITY · MY VSB (the
-  same three on desktop and the phone tab bar); everything personal (My Games
+  footer, mobile tab bar. Primary nav is SESSIONS · COMMUNITY · LEARN · MY VSB (the
+  same four on desktop and the phone tab bar); everything personal (My Games
   = /bookings, profile, card, account) lives under **My VSB** (/profile) and
   in the avatar menu. Routes ≠ navigation.
 - **VSB Admin** (`AdminShell`, src/components/admin): its own full-height
@@ -176,6 +176,23 @@ Two experiences, one design system:
 - **Home's Community section shows real club photos**
   (`vsbAssets.community`), not characters. The page is public, so only use
   photos the people in them agreed to.
+- **Learn** (`/learn` is the list, `/learn/:lesson` a lesson; public): 3D
+  lessons played by athletes. Lessons and their groups are in
+  `lib/learn/lessons.ts`; most new ones are one `play()` call. A step can light
+  extra players (`glow`), name them (`tags`), join them with floor lines
+  (`links`) and show the numbered spots (`pads`). Rules follow FIVB 2025-2028
+  (only the receiving team must be in order at the serve).
+  Body positions, footwork and timing are in `lib/learn/motion.ts` (pass and set
+  use published measurements); `lib/learn/human.ts` draws them and plants the feet;
+  the body itself is built by `scripts/build-human.mjs`.
+  The shared volleyball and first lessons are data in `lib/learn/choreo.ts` (run
+  `node scripts/test-learn.mjs` and `node scripts/check-motion.mjs`, which hunts
+  for impossible movement, after any change); every frame is a pure
+  function of time, so playback can run backwards. `human.ts`/`courtScene.ts`
+  draw it; the body is built by `scripts/build-human.mjs` (keep bone sizes in
+  sync). three.js loads only on this route. No libero: VSB plays without one.
+  Orange = the player to watch. Tapping a player follows them; the Player view
+  is through their eyes (the hall is drawn only there).
 - **Gender** shows as blue ♂ / pink ♀ (`src/lib/gender.ts`), always with the
   symbol and a spoken label, only from profile data.
 - **Copy**: no em dashes in UI text; time ranges use `v2.session.timeRange`.

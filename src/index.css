@@ -49,6 +49,16 @@
     content: ''; @apply absolute inset-x-0 -bottom-px h-0.5 bg-vsb-500;
   }
 
+  /* Learn: the playback bar. --at is how far along it is. */
+  .learn-bar { @apply block h-9 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-none; }
+  .learn-bar::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(theme('colors.vsb.500'), theme('colors.vsb.500')) 0 / var(--at, 0%) 100% no-repeat theme('colors.ink.500'); }
+  .learn-bar::-moz-range-track { height: 6px; background: theme('colors.ink.500'); }
+  .learn-bar::-moz-range-progress { height: 6px; background: theme('colors.vsb.500'); }
+  .learn-bar::-webkit-slider-thumb { @apply appearance-none rounded-full bg-chalk; width: 20px; height: 20px; margin-top: -7px; }
+  .learn-bar::-moz-range-thumb { @apply rounded-full border-0 bg-chalk; width: 20px; height: 20px; }
+  .learn-bar:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px theme('colors.vsb.400'); }
+  .learn-bar:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px theme('colors.vsb.400'); }
+
   /* Environmental language: section index ("01 / PEOPLE", "VSB / SESSION")
      and one very low-contrast word behind a composition. Both are quiet by
      design; never put them on every section. */

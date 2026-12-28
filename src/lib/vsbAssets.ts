@@ -93,3 +93,6 @@ export type CharacterState = keyof typeof vsbAssets.states;
 
 // `srcset` string for images with a smaller variant.
 export const srcSet = (...imgs: Img[]) => imgs.map((i) => `${i.src} ${i.width}w`).join(', ');
+
+// The Learn page's human figure (built by scripts/build-human.mjs).
+export const learnFigure = `${BASE}/learn/human.bin`;

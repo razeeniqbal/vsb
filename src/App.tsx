@@ -28,6 +28,9 @@ const ProfilePage = lazy(() => import('@/pages/player/ProfilePage'));
 const CreatePlayerPage = lazy(() => import('@/pages/player/CreatePlayerPage'));
 const CommunityPage = lazy(() => import('@/pages/community/CommunityPage'));
 
+const LearnList = lazy(() => import('@/pages/learn/LearnList'));
+const LearnPage = lazy(() => import('@/pages/learn/LearnPage'));
+
 const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage'));
 const AdminSessionsPage = lazy(() => import('@/pages/admin/AdminSessionsPage'));
 const AdminSessionFormPage = lazy(() => import('@/pages/admin/AdminSessionFormPage'));
@@ -111,6 +114,8 @@ function App() {
             <Route element={<PlayShell />}>
               {/* Public */}
               <Route path="/" element={<LandingPage />} />
+              <Route path="/learn" element={<LearnList />} />
+              <Route path="/learn/:lesson" element={<LearnPage />} />
               <Route path="/register" element={<PublicOnlyRoute><RegisterPage /></PublicOnlyRoute>} />
               <Route path="/login" element={<PublicOnlyRoute><LoginPage /></PublicOnlyRoute>} />
               <Route path="/forgot-password" element={<PublicOnlyRoute><ForgotPasswordPage /></PublicOnlyRoute>} />

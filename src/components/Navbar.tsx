@@ -1,7 +1,7 @@
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarDays, User as UserIcon, Users, LogOut, ChevronDown, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { CalendarDays, User as UserIcon, Users, LogOut, ChevronDown, ShieldCheck, GraduationCap, type LucideIcon } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { VsbLogo } from '@/components/VsbLogo';
@@ -11,7 +11,7 @@ import { NotificationsBell } from '@/components/NotificationsBell';
 import { openWhatsNew } from '@/lib/whatsNew';
 
 // VSB Play navigation. Primary areas only — routes are not navigation.
-//   SESSIONS  ·  COMMUNITY  ·  MY VSB  in the bar (the same three as the phone
+//   SESSIONS  ·  COMMUNITY  ·  LEARN  ·  MY VSB  in the bar (the same four as the phone
 // tab bar). My Games, profile, card and account all live under My VSB and in
 // the avatar menu; the logo is Home.
 
@@ -66,6 +66,7 @@ export function Navbar() {
           <div className="hidden h-full items-center gap-10 md:flex">
             <NavLink to="/sessions" className={(a) => topLink({ isActive: a.isActive || inSessions })}>{t('nav.sessions')}</NavLink>
             <NavLink to="/community" className={topLink}>{t('v2.nav.community')}</NavLink>
+            <NavLink to="/learn" className={topLink}>{t('v2.learn.nav')}</NavLink>
             <NavLink to="/profile" className={(a) => topLink({ isActive: a.isActive || inMyVsb })}>{t('v2.nav.myVsb')}</NavLink>
           </div>
         )}
@@ -113,6 +114,7 @@ export function Navbar() {
           ) : (
             <>
               <LanguageSwitcher className="sm:hidden" />
+              <Link to="/learn" className="hidden px-2 text-sm font-semibold text-slate-300 hover:text-white sm:block">{t('v2.learn.nav')}</Link>
               <Link to="/login" className="whitespace-nowrap px-1 text-sm font-semibold text-slate-300 hover:text-white sm:px-2">{t('nav.logIn')}</Link>
               <Link to="/register" className="v2-btn-primary whitespace-nowrap !px-3 !py-2 text-sm sm:!px-4">{t('nav.signUp')}</Link>
             </>
@@ -137,6 +139,7 @@ export function PlayerTabBar() {
   const links: NavItem[] = [
     { to: '/sessions', label: t('nav.sessions'), icon: CalendarDays },
     { to: '/community', label: t('v2.nav.community'), icon: Users },
+    { to: '/learn', label: t('v2.learn.nav'), icon: GraduationCap },
     { to: '/profile', label: t('v2.nav.myVsb'), icon: UserIcon },
   ];
 
@@ -151,7 +154,7 @@ export function PlayerTabBar() {
             return (
               <NavLink key={link.to} to={link.to} end={link.end}
                 className={({ isActive }) => `relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold   transition-colors ${
-                  isActive || (link.to === '/profile' && inMyVsb) || (link.to === '/sessions' && inSessions) ? 'text-chalk before:absolute before:inset-x-10 before:top-0 before:h-0.5 before:bg-vsb-500' : 'text-muted hover:text-chalk'
+                  isActive || (link.to === '/profile' && inMyVsb) || (link.to === '/sessions' && inSessions) ? 'text-chalk before:absolute before:inset-x-8 before:top-0 before:h-0.5 before:bg-vsb-500' : 'text-muted hover:text-chalk'
                 }`}>
                 <Icon className="h-5 w-5" aria-hidden />
                 {link.label}
