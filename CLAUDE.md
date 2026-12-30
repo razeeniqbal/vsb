@@ -182,6 +182,9 @@ Two experiences, one design system:
   extra players (`glow`), name them (`tags`), join them with floor lines
   (`links`) and show the numbered spots (`pads`). Rules follow FIVB 2025-2028
   (only the receiving team must be in order at the serve).
+  Colours live in `lib/learn/looks.ts`: both VSB blue and orange: `studio` (default: dark court,
+  plain figures; orange marks the player to watch, their footprints and each touch) and `club` (blue court, dressed players), picked in the player and kept in this browser.
+  New things in the scene take their colour from the look, never a fixed one.
   Body positions, footwork and timing are in `lib/learn/motion.ts` (pass and set
   use published measurements); `lib/learn/human.ts` draws them and plants the feet;
   the body itself is built by `scripts/build-human.mjs`.

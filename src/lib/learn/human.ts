@@ -30,22 +30,23 @@ export async function loadHuman(url: string): Promise<THREE.BufferGeometry> {
   return g;
 }
 
-export interface Kit { jersey: string; trim: string; shorts: string }
+export interface Kit { jersey: string; trim: string; shorts: string; plain?: boolean } // plain: a faceless figure in two tones
 
 // Colours are chosen per pixel from where that point sits on the unposed body,
 // so hems, socks and hairline stay crisp whatever the mesh or the pose.
 export class KitMaterial extends THREE.MeshStandardMaterial {
-  private u = { uJersey: { value: new THREE.Color() }, uTrim: { value: new THREE.Color() }, uShorts: { value: new THREE.Color() }, uSkin: { value: new THREE.Color() }, uHair: { value: new THREE.Color() } };
+  private u = { uJersey: { value: new THREE.Color() }, uTrim: { value: new THREE.Color() }, uShorts: { value: new THREE.Color() }, uSkin: { value: new THREE.Color() }, uHair: { value: new THREE.Color() }, uPlain: { value: 0 } };
   constructor(kit: Kit, skin: string, hair: string) {
     super({ roughness: 0.78 });
     this.u.uSkin.value.set(skin); this.u.uHair.value.set(hair); this.wear(kit);
   }
-  wear(k: Kit) { this.u.uJersey.value.set(k.jersey); this.u.uTrim.value.set(k.trim); this.u.uShorts.value.set(k.shorts); }
+  wear(k: Kit) { this.u.uJersey.value.set(k.jersey); this.u.uTrim.value.set(k.trim); this.u.uShorts.value.set(k.shorts); this.u.uPlain.value = k.plain ? 1 : 0; }
   onBeforeCompile = (s: THREE.WebGLProgramParametersWithUniforms) => {
     Object.assign(s.uniforms, this.u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vRest; uniform vec3 uJersey, uTrim, uShorts, uSkin, uHair;
+      varying vec3 vRest; uniform vec3 uJersey, uTrim, uShorts, uSkin, uHair; uniform float uPlain;
+      const float SHIRT = 0.62; // a plain figure's shirt, against its own limbs
       float edge(float at, float v) { const float w = 0.0014; return smoothstep(at - w, at + w, v); }
       vec3 dress(vec3 p) {
         float ax = abs(p.x);
@@ -55,8 +56,15 @@ export class KitMaterial extends THREE.MeshStandardMaterial {
         float along = dot(q, dir);
         float off = q.x * dir.y - q.y * dir.x; // positive towards the ribs
         if (along > 0.045 && off < 0.07) { // arm
+          if (uPlain > 0.5) return mix(uJersey * SHIRT, uJersey, edge(0.076, along));
           c = mix(uJersey, uTrim, edge(0.062, along));
           return mix(c, uSkin, edge(0.076, along));
+        }
+        if (uPlain > 0.5) {
+          float down = -((ax - ${HIP_X}) * ${(-Math.sin(LEG)).toFixed(5)} + (p.y - ${HIP}) * ${Math.cos(LEG).toFixed(5)});
+          if (p.y > ${(HIP + 0.5).toFixed(3)} && ax < 0.17) return mix(uJersey * SHIRT, uJersey, edge(0.014, p.y - p.z * 0.55 - ax * ax * 5.5 - ${(HIP + 0.548).toFixed(3)}));
+          if (p.y > ${(HIP - 0.066).toFixed(3)}) return uJersey * SHIRT;
+          return mix(uJersey, uShorts, edge(${(-0.07).toFixed(3)}, down) * (1.0 - edge(0.25, down)));
         }
         if (p.y > ${(HIP + 0.5).toFixed(3)} && ax < 0.17) { // neck and head
           float collar = p.y - p.z * 0.55 - ax * ax * 5.5 - ${(HIP + 0.548).toFixed(3)};

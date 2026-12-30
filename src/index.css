@@ -59,6 +59,14 @@
   .learn-bar:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px theme('colors.vsb.400'); }
   .learn-bar:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px theme('colors.vsb.400'); }
 
+  /* The lesson player's captions: word by word, the key part marked. */
+  .learn-word { display: inline-block; animation: learn-word 0.3s ease-out both; }
+  .learn-mark { background: theme('colors.vsb.600'); color: #fff; padding: 0 0.22em; transform: skewX(-4deg); border-radius: 3px; }
+  .learn-caption { animation: learn-caption 3.4s linear both; } /* then out of the way of the server */
+  @keyframes learn-caption { 88% { opacity: 1; } to { opacity: 0; } }
+  @keyframes learn-word { from { opacity: 0; translate: 0 0.2em; } }
+  @media (prefers-reduced-motion: reduce) { .learn-word { animation: none; } }
+
   /* Environmental language: section index ("01 / PEOPLE", "VSB / SESSION")
      and one very low-contrast word behind a composition. Both are quiet by
      design; never put them on every section. */

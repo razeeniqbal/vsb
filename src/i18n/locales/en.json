@@ -916,6 +916,7 @@
         "covered": "Covered"
       },
       "viewEyes": "Player",
+      "look": "Change style",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "unpick": "Stop following this player",
