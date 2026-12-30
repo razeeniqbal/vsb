@@ -374,8 +374,22 @@ function heldAt(step: Step, h: { team: Team; player: number }, t: number): P3 {
   return [r.x - Math.sin(r.yaw) * f, AT.hold[1], r.z - Math.cos(r.yaw) * f];
 }
 
-export function sampleBall(step: Step, time: number): P3 {
-  const t = step.warp ? step.warp(time) : time;
+export const scripted = (step: Step, time: number) => (step.warp ? step.warp(time) : time);
+export const sampleBall = (step: Step, time: number): P3 => ballAt(step, scripted(step, time));
+
+// When the ball in the air now was last touched (scripted time), or null when held or rolling.
+export function flightFrom(step: Step, t: number): number | null {
+  const e = step.ball.filter((x) => x.t <= t).pop(); return e && 'fly' in e ? e.t : null;
+}
+// Every hit of the ball: not bounces, and not the toss before a serve.
+export const touches = (step: Step): { t: number; at: P3 }[] => step.ball.flatMap((e, i) => {
+  const next = step.ball[i + 1]; if (!('fly' in e) || e.fly[1] < 0.3 || !next) return [];
+  // Tossed and hit again behind the same end line.
+  const toss = 'fly' in next && next.fly[1] > 1.8 && Math.abs(e.fly[2]) > 8.5 && Math.abs(next.fly[2]) > 8.5 && e.fly[2] * next.fly[2] > 0;
+  return toss ? [] : [{ t: e.t, at: e.fly }];
+});
+
+export function ballAt(step: Step, t: number): P3 {
   const ev = step.ball;
   const at = (e: BallEvent): P3 => ('held' in e ? heldAt(step, e.held, e.t) : 'fly' in e ? e.fly : e.roll);
   let i = 0;

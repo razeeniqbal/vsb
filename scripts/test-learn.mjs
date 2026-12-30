@@ -1,6 +1,6 @@
 // node scripts/test-learn.mjs — checks the volleyball in the Learn lessons.
 import { LESSONS } from '../src/lib/learn/lessons.ts';
-import { sampleBall, samplePlayer, zoneOf, ZONE_POS, COURT, BALL_R } from '../src/lib/learn/choreo.ts';
+import { touches as hits, ballAt, flightFrom, sampleBall, samplePlayer, zoneOf, ZONE_POS, COURT, BALL_R } from '../src/lib/learn/choreo.ts';
 import * as THREE from 'three';
 import { Human } from '../src/lib/learn/human.ts';
 let bad = 0;
@@ -81,5 +81,13 @@ for (const { steps } of LESSONS) for (const s of steps) {
     ok(fig.b.pelvis.position.y > 0.5, `${s.id} ${k} ${i} sinks at ${t.toFixed(2)}: ${fig.b.pelvis.position.y.toFixed(2)}`);
   }
 }
+// The ring drawn at each touch sits on the ball, and a serve is one touch, not two.
+let rings = 0;
+for (const l of LESSONS) for (const s of l.steps) {
+  const list = hits(s); rings += list.length;
+  for (const h of list) { const b = ballAt(s, h.t); ok(Math.hypot(b[0] - h.at[0], b[1] - h.at[1], b[2] - h.at[2]) < 0.01 && flightFrom(s, h.t) === h.t, `${s.id} ring off the ball at ${h.t}`); }
+  ok(list.filter((h) => Math.abs(h.at[2]) > 8.5).length <= Math.max(1, s.ball.filter((e) => 'held' in e).length + 1), `${s.id} toss counted as a touch`);
+}
+console.log('touch rings', rings);
 console.log('contacts', touches, 'furthest hand', worstHand.toFixed(2), 'worst foot slide', worstFoot.toFixed(3), 'lowest hips', lowest.toFixed(2));
 console.log(bad ? `${bad} FAILED` : 'ALL PASS'); process.exit(bad ? 1 : 0);

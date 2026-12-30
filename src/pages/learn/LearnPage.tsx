@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, ChevronLeft, Pause, Play, Minus, Plus, RotateCcw, SkipBack, SkipForward, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, Pause, Play, Minus, Palette, Plus, RotateCcw, SkipBack, SkipForward, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { CourtScene, type Pick, type Tick, type View } from '@/lib/learn/courtScene';
+import { type LookId } from '@/lib/learn/looks';
 import { GROUPS, LESSONS } from '@/lib/learn/lessons';
 import { PATH, ZONE_POS, lengthOf, startOf, zoneOf, type Lesson } from '@/lib/learn/choreo';
 
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+const LOOK_KEY = 'vsb-learn-look';
+const savedLook = (): LookId => { try { return localStorage.getItem(LOOK_KEY) === 'club' ? 'club' : 'studio'; } catch { return 'studio'; } };
 const BAD = new Set(['out', 'fault', 'touch4']);
 
 export default function LearnPage() {
@@ -16,6 +19,20 @@ export default function LearnPage() {
   if (!lesson) return <Navigate to="/learn" replace />;
   // A fresh player per lesson: its clock, court and state all start over.
   return <LessonPlayer key={lesson.id} lesson={lesson} />;
+}
+
+// The part of a step's title worth marking: what follows the last pause, or the last word.
+const marked = (title: string): [string, string] => {
+  const m = /^(.*[:?,])\s+(\S+(?:\s\S+){0,3})$/.exec(title) ?? /^(.*)\s(\S+)$/.exec(title); return m ? [m[1], m[2]] : ['', title];
+};
+function Caption({ title }: { title: string }) {
+  const [lead, key] = marked(title); const words = lead ? lead.split(' ') : [];
+  return (
+    <>
+      {words.map((w, i) => <span key={i}><span className="learn-word" style={{ animationDelay: `${i * 60}ms` }}>{w}</span> </span>)}
+      <span className="learn-word learn-mark" style={{ animationDelay: `${words.length * 60 + 60}ms` }}>{key}</span>
+    </>
+  );
 }
 
 function LessonPlayer({ lesson }: { lesson: Lesson }) {
@@ -35,6 +52,8 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const [view, setView] = useState<View>('court');
   const [ready, setReady] = useState(false);
   const [flat, setFlat] = useState(false);
+  const [look, setLook] = useState(savedLook);
+  const lookRef = useRef(look);
   const total = useMemo(() => lengthOf(lesson), [lesson]);
 
   const paint = useCallback((time: number) => {
@@ -55,6 +74,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
         onZoom: setZoom,
         onReady: () => setReady(true),
         onFail: () => setFlat(true),
+        look: lookRef.current,
         label: (k) => t(`v2.learn.tags.${k}`),
       });
       scene.seek(timeRef.current);
@@ -67,6 +87,11 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
   }, [lesson, paint, t]);
 
   useEffect(() => { sceneRef.current?.setRate(dir * (slow ? 0.5 : 1)); }, [dir, slow]);
+  useEffect(() => { lookRef.current = look; sceneRef.current?.setLook(look); }, [look]);
+  const swapLook = () => {
+    const to = look === 'club' ? 'studio' : 'club'; setLook(to);
+    try { localStorage.setItem(LOOK_KEY, to); } catch { /* private mode */ }
+  };
   useEffect(() => { sceneRef.current?.setFollow(follow); }, [follow]);
 
   useEffect(() => { sceneRef.current?.setPick(picked); }, [picked]);
@@ -77,14 +102,16 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const back = () => { const s = startOf(lesson, now.step); go(timeRef.current - s > 1.5 || now.step === 0 ? now.step : now.step - 1); };
 
   const current = lesson.steps[now.step];
+  const title = t(`v2.learn.steps.${current.id}.title`);
   const key = `v2.learn.lessons.${lesson.id}`;
   const main = atEnd ? { icon: RotateCcw, label: t('v2.learn.replay'), act: () => go(0) }
     : dir === 1 ? { icon: Pause, label: t('v2.learn.pause'), act: () => setDir(0) }
       : { icon: Play, label: t('v2.learn.play'), act: () => setDir(1) };
   const MainIcon = main.icon;
   const small = 'v2-btn-secondary !h-11 !w-11 flex-shrink-0 !p-0 disabled:pointer-events-none disabled:opacity-35';
+  const studio = look === 'studio' && !flat;
   const on = '!border-vsb-500 !bg-vsb-600 !text-white';
-  const stepLabel = t('v2.learn.stepOf', { n: now.step + 1, total: lesson.steps.length, title: t(`v2.learn.steps.${current.id}.title`) });
+  const stepLabel = t('v2.learn.stepOf', { n: now.step + 1, total: lesson.steps.length, title });
 
   const turns = lesson.steps[now.step].rotations(Math.max(0, timeRef.current - startOf(lesson, now.step)));
   const who = picked && t(`v2.learn.${picked.team}Player`, { n: zoneOf(picked.player, picked.team === 'home' ? turns : 0) });
@@ -131,6 +158,13 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
             <>
               <canvas ref={canvasRef} role="img" aria-label={t('v2.learn.sceneAlt')} className="absolute inset-0 h-full w-full cursor-grab touch-pan-y active:cursor-grabbing" />
               {!ready && <p role="status" className="absolute inset-x-0 bottom-6 text-center text-sm text-slate-300">{t('v2.learn.loading')}</p>}
+              {studio && ready && (
+                <p key={current.id} aria-hidden className="learn-caption pointer-events-none absolute inset-x-24 bottom-8 hidden text-center font-display text-4xl font-bold leading-[1.3] lg:block"><Caption title={title} /></p>
+              )}
+              {ready && (
+                <button type="button" onClick={swapLook} aria-label={t('v2.learn.look')} title={t('v2.learn.look')}
+                  className={`${round} absolute right-3 top-3 !w-[46px] rounded-lg border border-ink-600 lg:bottom-[7.75rem] lg:right-5 lg:top-auto`}><Palette className="h-5 w-5" aria-hidden /></button>
+              )}
               {ready && (
                 <div className="absolute bottom-3 right-3 flex flex-col overflow-hidden rounded-lg border border-ink-600 lg:bottom-5 lg:right-5">
                   <button type="button" className={round} disabled={!zoom.in} onClick={() => sceneRef.current?.zoomBy(1.35)} aria-label={t('v2.learn.zoomIn')}><Plus className="h-5 w-5" aria-hidden /></button>
@@ -158,7 +192,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
         {/* Phones: the current step only, right under the court */}
         <div className={`mt-4 min-h-[8rem] lg:hidden ${flat ? 'hidden' : ''}`} aria-live="polite">
-          <h2 className="font-display text-2xl font-bold"><span className="tabular-nums text-vsb-500">{now.step + 1}</span> {t(`v2.learn.steps.${current.id}.title`)}</h2>
+          <h2 className={`font-display font-bold ${studio ? 'text-3xl leading-[1.25]' : 'text-2xl'}`}>{studio ? <Caption key={current.id} title={title} /> : <><span className="tabular-nums text-vsb-500">{now.step + 1}</span> {title}</>}</h2>
           <p className="mt-1 text-slate-300">{t(`v2.learn.steps.${current.id}.body`)}</p>
         </div>
 
