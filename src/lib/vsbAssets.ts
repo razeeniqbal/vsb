@@ -96,3 +96,6 @@ export const srcSet = (...imgs: Img[]) => imgs.map((i) => `${i.src} ${i.width}w`
 
 // The Learn page's human figure (built by scripts/build-human.mjs).
 export const learnFigure = `${BASE}/learn/human.bin`;
+
+// The picture on each Learn card, taken from the lesson itself (scripts/build-learn-covers.mjs).
+export const learnCover = (lesson: string): Img => img(`learn/covers/${lesson}.webp`, 640, 400);

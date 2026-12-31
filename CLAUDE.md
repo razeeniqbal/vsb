@@ -182,6 +182,8 @@ Two experiences, one design system:
   extra players (`glow`), name them (`tags`), join them with floor lines
   (`links`) and show the numbered spots (`pads`). Rules follow FIVB 2025-2028
   (only the receiving team must be in order at the serve).
+  The list is a gallery; each card's picture is a frame of its own lesson, taken by
+  `scripts/build-learn-covers.mjs` (add new lessons there, and rerun it when a lesson's look changes).
   Every colour in the scene lives in `lib/learn/looks.ts` (dark court, plain figures, VSB blue;
   orange marks the player to watch, their footprints and each touch). Never use a fixed one.
   Body positions, footwork and timing are in `lib/learn/motion.ts` (pass and set
