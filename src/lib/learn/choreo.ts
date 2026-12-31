@@ -4,7 +4,7 @@
 // steps). Metres; x across the court, z from the net (0) to our end line (9).
 // We are at z > 0 facing -z; the other team mirrors us.
 
-import { JUMP_TOSS, SERVE_STEP, SET_HOLD, TOSS, blockAt, cheerAt, jumpServe, lerp, passAt, place, sampleScript, serve, setAt, smooth, spike, splitStep, throwAt, type Key, type PlayerState, type Script, type XZ } from './motion.ts';
+import { JUMP_TOSS, SERVE_STEP, SET_HOLD, TOSS, blockAt, cheerAt, jumpServe, lerp, passAt, place, sampleScript, serve, setAt, smooth, spike, splitStep, throwAt, type Grip, type Key, type PlayerState, type Script, type XZ } from './motion.ts';
 export type { PlayerState } from './motion.ts';
 
 export const COURT = { half: 9, width: 9, attack: 3, net: 2.35 } as const;
@@ -40,7 +40,8 @@ export interface Step {
   // Which of our players is lit orange. Left out where the viewer chooses.
   focus?: (t: number) => number | null;
   glow?: (t: number) => number[];              // more of our players in orange
-  tags?: (t: number, player: number) => string | null; // a name above the head
+  tags?: (t: number, player: number) => string | null; // a word above the head, when they call
+  names?: (t: number, player: number) => string | null; // their position, at their feet
   pads?: boolean;                              // show the numbered spots
   links?: { a: number; b: number; good?: (t: number) => boolean }[]; // lines on the floor between our players
   hud?: readonly (readonly [number, string])[];  // [from, label key], '' for none
@@ -72,6 +73,8 @@ const contact = (p: XZ, dx: number, y: number, forward: number, side: 1 | -1 = 1
 const AT = {
   hold: [0, 1.2, 0.5], ready: [0.09, 1.5, 0.75], dip: [0.09, 1.31, 0.71], toss: [0.03, 2.06, 0.71], serve: [0.07, 2.24, 0.47],
   pass: [0, 1.22, 0.47], setIn: [0, 2, 0.47], setOut: [0, 2.16, 0.46], spike: [-0.04, 3.11, 0.4], jumpDip: [0, 0.95, 0.5], jumpToss: [0.2, 2.29, 0.34],
+  floatDip: [0, 0.95, 0.6], floatToss: [0, 1.6, 0.6], floatHit: [0.05, 2.5, 0.4],
+  underHold: [0.18, 1.15, 0.5], under: [0.08, 1.04, 0.58],
 } as const;
 export const hand = (p: XZ, k: keyof typeof AT, side: 1 | -1 = 1, face = 0): P3 => {
   const [x, y, f] = AT[k]; const c = Math.cos(face); const s = Math.sin(face);
@@ -81,11 +84,16 @@ export const tossed = (spot: XZ, t: number, side: 1 | -1 = 1): BallEvent[] => [
   { t: t - 1.7, roll: hand(spot, 'hold', side) }, { t: t - 1.25, roll: hand(spot, 'ready', side) }, { t: t - 1.05, roll: hand(spot, 'dip', side) }, { t: t - TOSS, fly: hand(spot, 'toss', side) },
   { t, fly: hand([spot[0], spot[1] - SERVE_STEP * side], 'serve', side) },
 ];
+// Underhand: held low in front, then hit from underneath.
+export const lifted = (spot: XZ, t: number): BallEvent[] => [
+  { t: t - 1.6, roll: hand(spot, 'hold') }, { t: t - 1.05, roll: hand(spot, 'underHold') }, { t: t - 0.5, roll: hand(spot, 'underHold') },
+  { t, fly: hand([spot[0], spot[1] - SERVE_STEP], 'under') },
+];
 const up = ([x, y, z]: P3, by: number): P3 => [x, y + by, z];
 export const setBall = (p: XZ, t: number, side: 1 | -1 = 1, jump = 0, face = 0): BallEvent[] => [
   { t, roll: up(hand(p, 'setIn', side, face), jump) }, { t: t + SET_HOLD, fly: up(hand(p, 'setOut', side, face), jump && jump - 4.9 * SET_HOLD ** 2) },
 ];
-const JUMP_SET = 0.32;
+export const JUMP_SET = 0.32;
 export const thrown = (p: XZ, t: number, side: 1 | -1 = 1, face = 0): BallEvent[] => [{ t: t - 0.45, roll: hand(p, 'hold', side, face) }, ...setBall(p, t, side, 0, face)];
 export const SETTER = 1.15; // a setter turns side-on to the net, towards the hitter
 
@@ -355,8 +363,59 @@ export function samplePlayer(step: Step, team: Team, player: number, time: numbe
   return playerAt(step, team, player, step.warp ? step.warp(time) : time);
 }
 
-const playerAt = (step: Step, team: Team, player: number, t: number): PlayerState =>
-  sampleScript(step[team][player], t, team === 'home' ? 0 : Math.PI, player * 1.7 + (team === 'away' ? 0.9 : 0), (at) => ballSpot(step, team, player, at));
+const bodyAt = (step: Step, team: Team, player: number, t: number): PlayerState =>
+  sampleScript(step[team][player], t, (team === 'home' ? 0 : Math.PI) + (step[team][player].turned ?? 0), player * 1.7 + (team === 'away' ? 0.9 : 0), (at) => ballSpot(step, team, player, at));
+const playerAt = (step: Step, team: Team, player: number, t: number): PlayerState => ({ ...bodyAt(step, team, player, t), grip: gripAt(step, team, player, t) });
+
+// ---- hands on the ball ----
+// Which hands each touch uses, from the position the player is in: [left, right].
+const HANDS: Record<string, readonly [number, number]> = {
+  passHit: [1, 1], lunge: [1, 1], oneArm: [0, 1], setIn: [1, 1], setOut: [1, 1], carry: [1, 1], jumpDip: [1, 1], strike: [0, 0.5], serveHit: [0, 1], floatDip: [1, 1], floatToss: [1, 1], floatHit: [0, 1], underHit: [0, 1], jumpToss: [0, 1],
+  toss: [1, 0], serveReady: [1, 0], serveDip: [1, 0], underReady: [1, 0], underBack: [1, 0], block: [0.5, 0.5],
+};
+interface Hold { team: Team; player: number; hands: readonly [number, number]; arms: boolean }
+const holds = new WeakMap<BallEvent[], (Hold | null)[]>();
+function holdsOf(step: Step): (Hold | null)[] {
+  const old = holds.get(step.ball); if (old) return old;
+  const out = step.ball.map((e): Hold | null => {
+    if ('held' in e) return { ...e.held, hands: [1, 1], arms: false };
+    const at = 'fly' in e ? e.fly : e.roll; if (at[1] < 0.8) return null; let best: Hold | null = null; let near = 1.6;
+    for (const team of ['home', 'away'] as const) step[team].forEach((s, player) => {
+      const key = (s.keys ?? []).filter(([k, n]) => HANDS[n] && Math.abs(k - e.t) < (n === 'block' ? 0.25 : 0.06)).sort((a, b) => Math.abs(a[0] - e.t) - Math.abs(b[0] - e.t))[0]; if (!key) return;
+      const p = place(s, e.t); const d = Math.hypot(p.x - at[0], p.z - at[2]); if (d < near) { near = d; best = { team, player, hands: HANDS[key[1]], arms: key[1] === 'passHit' || key[1] === 'lunge' }; }
+    });
+    return best;
+  });
+  holds.set(step.ball, out); return out;
+}
+export const LIFT = BALL_R * 0.45; // the ball is drawn a little large, so a little higher
+function gripAt(step: Step, team: Team, player: number, t: number): Grip | undefined {
+  const ev = step.ball; const list = holdsOf(step); let i = 0; while (i + 1 < ev.length && t >= ev[i + 1].t) i++;
+  const mine = (h: Hold | null | undefined) => (h && h.team === team && h.player === player ? h : null);
+  const here = mine(list[i]); const next = mine(list[i + 1]); if (!here && !next) return undefined;
+  const make = (at: P3, L: number, R: number, arms: boolean): Grip => ({ at: [at[0], at[1] + LIFT, at[2]], L, R, arms });
+  if (here && !('fly' in ev[i])) { // carried: the hands stay on it, changing over on the way
+    const to = next ?? here; const k = ev[i + 1] && next ? smooth((t - ev[i].t) / (ev[i + 1].t - ev[i].t)) : 0;
+    return make(ballAt(step, t), lerp(here.hands[0], to.hands[0], k), lerp(here.hands[1], to.hands[1], k), here.arms);
+  }
+  const after = here ? 1 - smooth((t - ev[i].t) / 0.08) : 0; const before = next ? 1 - smooth((ev[i + 1].t - t) / 0.16) : 0;
+  const h = before > after ? next! : here ?? next!; const w = Math.max(before, after); if (w <= 0) return undefined;
+  return make(ballAt(step, ev[before > after ? i + 1 : i].t), h.hands[0] * w, h.hands[1] * w, h.arms);
+}
+
+// How the ball has turned: one turn per flight, bounce or roll, in order.
+export function ballTurns(step: Step, time: number): { axis: P3; angle: number }[] {
+  const t = scripted(step, time); const ev = step.ball; const out: { axis: P3; angle: number }[] = [];
+  for (let i = 0; i + 1 < ev.length && ev[i].t < t; i++) {
+    const e = ev[i]; if ('held' in e) continue; const a = 'fly' in e ? e.fly : e.roll; const b = ballAt(step, ev[i + 1].t); const T = ev[i + 1].t - e.t;
+    const dx = b[0] - a[0]; const dz = b[2] - a[2]; const far = Math.hypot(dx, dz); if (far < 0.05 || ('roll' in e && a[1] > 0.4)) continue;
+    const speed = far / T; const s = Math.min(t, ev[i + 1].t) - e.t;
+    // Rolling, bouncing on, a hard hit with topspin, or a soft touch that turns slowly backwards.
+    const rate = 'roll' in e || a[1] < 0.4 ? speed / BALL_R : a[1] > 2.6 && speed > 7 ? 34 : a[1] > 2 && Math.abs(a[2]) > 8 ? 1.5 : -4;
+    out.push({ axis: [dz / far, 0, -dx / far], angle: rate * s });
+  }
+  return out;
+}
 
 // Roughly where the ball is on the floor plan, for turning towards it. Null
 // for whoever has it in their hands.
@@ -369,7 +428,7 @@ function ballSpot(step: Step, team: Team, player: number, t: number): XZ | null 
 }
 
 function heldAt(step: Step, h: { team: Team; player: number }, t: number): P3 {
-  const r = playerAt(step, h.team, h.player, t);
+  const r = bodyAt(step, h.team, h.player, t);
   const f = AT.hold[2];
   return [r.x - Math.sin(r.yaw) * f, AT.hold[1], r.z - Math.cos(r.yaw) * f];
 }

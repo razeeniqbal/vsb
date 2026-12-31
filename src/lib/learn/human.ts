@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ANKLE, J, SHIN, THIGH, lerp, smooth, type PlayerState } from './motion.ts';
+import { ANKLE, J, SHIN, THIGH, lerp, smooth, type Grip, type PlayerState } from './motion.ts';
 
 // One player: an athletic figure about 1.94 m tall, facing -z. The skin comes
 // from scripts/build-human.mjs; bone order, sizes and the A-pose angles here
@@ -8,6 +8,36 @@ import { ANKLE, J, SHIN, THIGH, lerp, smooth, type PlayerState } from './motion.
 const UPPER = 0.31; const FORE = 0.28;
 const HIP = 1.015; const SPLAY = 0.85; const LEG = 0.1; const HIP_X = 0.098; const SHOULDER = [0.205, 0.43, 0.01] as const;
 const BALL_OF_FOOT = 0.13; // ahead of the ankle; the heel lifts around it
+
+const BONES = ['pelvis', 'chest', 'head', 'thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR', 'armL', 'armR', 'foreL', 'foreR', 'handL', 'handR', 'capL', 'capR', 'spine', 'fingersL', 'fingersR'];
+const KNUCKLES = 0.062; // from the wrist
+const BALL = 0.152; // as drawn
+
+// The waist bends with the middle of the back rather than all at once, and the
+// fingers have a joint of their own.
+function soften(pos: Float32Array, joints: Uint8Array, weights: Uint8Array) {
+  const at = (n: string) => BONES.indexOf(n); const give = (v: number, from: number, to: number, k: number) => {
+    let own = -1; let spare = 0; for (let j = 0; j < 4; j++) { const w = weights[v * 4 + j]; if (w && joints[v * 4 + j] === from) own = j; if (w < weights[v * 4 + spare]) spare = j; }
+    if (own < 0 || k <= 0) return; if (k > 0.98) { joints[v * 4 + own] = to; return; }
+    const lost = weights[v * 4 + spare]; const w = weights[v * 4 + own]; if (own === spare) return;
+    joints[v * 4 + spare] = to; weights[v * 4 + spare] = Math.round(w * k); weights[v * 4 + own] = w - Math.round(w * k) + lost;
+  };
+  for (let v = 0; v < pos.length / 3; v++) {
+    const x = pos[v * 3]; const y = pos[v * 3 + 1] - HIP;
+    if (y > 0 && y < 0.36) { give(v, at('chest'), at('spine'), 1 - smooth((y - 0.12) / 0.22)); give(v, at('pelvis'), at('spine'), smooth(y / 0.12) * 0.7); }
+    const side = Math.sign(x); const along = (Math.abs(x) - SHOULDER[0]) * Math.sin(SPLAY) - (y - 0.53) * Math.cos(SPLAY) - UPPER - FORE;
+    if (along > 0.04) give(v, at(side < 0 ? 'handL' : 'handR'), at(side < 0 ? 'fingersL' : 'fingersR'), smooth((along - KNUCKLES + 0.012) / 0.024));
+  }
+}
+
+// Even out the light across the muscles, so close up they read as skin, not facets.
+function polish(normals: Float32Array, index: Uint16Array) {
+  for (let n = 0; n < 5; n++) {
+    const sum = Float32Array.from(normals);
+    for (let i = 0; i < index.length; i += 3) for (let a = 0; a < 3; a++) for (let b = 1; b < 3; b++) for (let k = 0; k < 3; k++) sum[index[i + a] * 3 + k] += normals[index[i + ((a + b) % 3)] * 3 + k] * 0.5;
+    for (let v = 0; v < sum.length; v += 3) { const d = Math.hypot(sum[v], sum[v + 1], sum[v + 2]) || 1; for (let k = 0; k < 3; k++) normals[v + k] = sum[v + k] / d; }
+  }
+}
 
 export async function loadHuman(url: string): Promise<THREE.BufferGeometry> {
   const res = await fetch(url);
@@ -19,81 +49,50 @@ export async function loadHuman(url: string): Promise<THREE.BufferGeometry> {
   const nor = new Int8Array(buf, at, v * 4); at += v * 4;
   const joints = new Uint8Array(buf, at, v * 4); at += v * 4;
   const weights = new Uint8Array(buf, at, v * 4); at += v * 4;
+  const xyz = Float32Array.from(pos, (p) => p / 16000); soften(xyz, joints, weights);
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(pos, (p) => p / 16000), 3));
+  g.setAttribute('position', new THREE.BufferAttribute(xyz, 3));
   const normals = new Float32Array(v * 3);
   for (let i = 0; i < v; i++) for (let k = 0; k < 3; k++) normals[i * 3 + k] = nor[i * 4 + k] / 127;
+  const index = new Uint16Array(buf, at, n); polish(normals, index);
   g.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   g.setAttribute('skinIndex', new THREE.BufferAttribute(joints, 4));
   g.setAttribute('skinWeight', new THREE.BufferAttribute(weights, 4, true));
-  g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, at, n), 1));
+  g.setIndex(new THREE.BufferAttribute(index, 1));
   return g;
 }
 
-export interface Kit { jersey: string; trim: string; shorts: string; plain?: boolean } // plain: a faceless figure in two tones
+export interface Kit { body: string; shorts: string }
 
-// Colours are chosen per pixel from where that point sits on the unposed body,
-// so hems, socks and hairline stay crisp whatever the mesh or the pose.
+// A plain, faceless figure in one colour, with a darker shirt and shorts. The
+// shade is chosen per pixel from where that point sits on the unposed body, so
+// hems stay crisp whatever the mesh or the pose.
 export class KitMaterial extends THREE.MeshStandardMaterial {
-  private u = { uJersey: { value: new THREE.Color() }, uTrim: { value: new THREE.Color() }, uShorts: { value: new THREE.Color() }, uSkin: { value: new THREE.Color() }, uHair: { value: new THREE.Color() }, uPlain: { value: 0 } };
-  constructor(kit: Kit, skin: string, hair: string) {
-    super({ roughness: 0.78 });
-    this.u.uSkin.value.set(skin); this.u.uHair.value.set(hair); this.wear(kit);
-  }
-  wear(k: Kit) { this.u.uJersey.value.set(k.jersey); this.u.uTrim.value.set(k.trim); this.u.uShorts.value.set(k.shorts); this.u.uPlain.value = k.plain ? 1 : 0; }
+  private u = { uBody: { value: new THREE.Color() }, uShorts: { value: new THREE.Color() } };
+  constructor(kit: Kit) { super({ roughness: 0.78 }); this.wear(kit); }
+  wear(k: Kit) { this.u.uBody.value.set(k.body); this.u.uShorts.value.set(k.shorts); }
   onBeforeCompile = (s: THREE.WebGLProgramParametersWithUniforms) => {
     Object.assign(s.uniforms, this.u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vRest; uniform vec3 uJersey, uTrim, uShorts, uSkin, uHair; uniform float uPlain;
-      const float SHIRT = 0.62; // a plain figure's shirt, against its own limbs
+      varying vec3 vRest; uniform vec3 uBody, uShorts;
+      const float SHIRT = 0.62; // the shirt, against the limbs
       float edge(float at, float v) { const float w = 0.0014; return smoothstep(at - w, at + w, v); }
       vec3 dress(vec3 p) {
         float ax = abs(p.x);
-        vec3 c = uSkin;
         vec2 q = vec2(ax - ${SHOULDER[0].toFixed(3)}, p.y - ${(HIP + 0.53).toFixed(3)});
         vec2 dir = vec2(${Math.sin(SPLAY).toFixed(5)}, ${(-Math.cos(SPLAY)).toFixed(5)});
         float along = dot(q, dir);
         float off = q.x * dir.y - q.y * dir.x; // positive towards the ribs
-        if (along > 0.045 && off < 0.07) { // arm
-          if (uPlain > 0.5) return mix(uJersey * SHIRT, uJersey, edge(0.076, along));
-          c = mix(uJersey, uTrim, edge(0.062, along));
-          return mix(c, uSkin, edge(0.076, along));
-        }
-        if (uPlain > 0.5) {
-          float down = -((ax - ${HIP_X}) * ${(-Math.sin(LEG)).toFixed(5)} + (p.y - ${HIP}) * ${Math.cos(LEG).toFixed(5)});
-          if (p.y > ${(HIP + 0.5).toFixed(3)} && ax < 0.17) return mix(uJersey * SHIRT, uJersey, edge(0.014, p.y - p.z * 0.55 - ax * ax * 5.5 - ${(HIP + 0.548).toFixed(3)}));
-          if (p.y > ${(HIP - 0.066).toFixed(3)}) return uJersey * SHIRT;
-          return mix(uJersey, uShorts, edge(${(-0.07).toFixed(3)}, down) * (1.0 - edge(0.25, down)));
-        }
-        if (p.y > ${(HIP + 0.5).toFixed(3)} && ax < 0.17) { // neck and head
-          float collar = p.y - p.z * 0.55 - ax * ax * 5.5 - ${(HIP + 0.548).toFixed(3)};
-          c = mix(uJersey, uTrim, edge(0.0, collar)); c = mix(c, uSkin, edge(0.014, collar));
-          float up = p.y - ${(HIP + 0.775).toFixed(3)};
-          float line = p.z < 0.0 ? mix(-0.015, 0.05, smoothstep(0.0, -0.075, p.z)) : mix(-0.015, -0.085, smoothstep(0.0, 0.07, p.z));
-          float ear = 1.0 - smoothstep(0.02, 0.03, length(vec2(p.z - 0.012, up + 0.025)));
-          c = mix(c, uHair, edge(line, up) * (1.0 - ear * step(0.074, ax)));
-          if (p.z < -0.05) {
-            float brow = 1.0 - smoothstep(0.7, 1.0, length(vec2((ax - 0.031) / 0.017, (up - 0.006 + ax * 0.08) / 0.0045)));
-            float white = 1.0 - smoothstep(0.75, 1.0, length(vec2((ax - 0.03) / 0.0125, (up + 0.013) / 0.0062)));
-            float iris = 1.0 - smoothstep(0.75, 1.0, length(vec2(ax - 0.03, up + 0.013) / 0.0056));
-            float mouth = 1.0 - smoothstep(0.7, 1.0, length(vec2(ax / 0.022, (up + 0.083) / 0.0045)));
-            c = mix(c, uHair, brow * 0.85); c = mix(c, vec3(0.55), white); c = mix(c, vec3(0.02), iris); c = mix(c, uSkin * vec3(0.62, 0.42, 0.42), mouth);
-          }
-          return c;
-        }
-        float hem = p.y - ${(HIP - 0.066).toFixed(3)};
-        if (hem > 0.0) return mix(uTrim, uJersey, edge(0.014, hem));
+        if (along > 0.045 && off < 0.07) return mix(uBody * SHIRT, uBody, edge(0.076, along)); // arm
+        if (p.y > ${(HIP + 0.5).toFixed(3)} && ax < 0.17) return mix(uBody * SHIRT, uBody, edge(0.014, p.y - p.z * 0.55 - ax * ax * 5.5 - ${(HIP + 0.548).toFixed(3)})); // neck and head
+        if (p.y > ${(HIP - 0.066).toFixed(3)}) return uBody * SHIRT;
         float leg = -((ax - ${HIP_X}) * ${(-Math.sin(LEG)).toFixed(5)} + (p.y - ${HIP}) * ${Math.cos(LEG).toFixed(5)});
-        c = mix(uShorts, uTrim, edge(0.253, leg)); c = mix(c, uSkin, edge(0.269, leg));
-        c = mix(c, vec3(0.02, 0.022, 0.028), edge(0.405, leg) * (1.0 - edge(0.545, leg)));      // knee pads
-        c = mix(c, vec3(0.8), edge(0.74, leg));                                                   // socks
-        c = mix(c, uTrim * 0.9, edge(0.885, leg)); c = mix(c, uJersey, edge(0.955, leg) * step(-0.09, p.z) * step(p.z, 0.02));
-        return mix(vec3(0.62), c, edge(0.022, p.y));                                              // soles
+        return mix(uBody, uShorts, edge(-0.07, leg) * (1.0 - edge(0.25, leg)));
       }`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = dress(vRest);')
       // A soft edge of light, so dark kit still reads against a dark hall.
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat rim = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0);\ntotalEmissiveRadiance += (uJersey * 0.5 + 0.08) * rim * 0.55;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat rim = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0);\ntotalEmissiveRadiance += (uBody * 0.5 + 0.08) * rim * 0.55;');
   };
 }
 
@@ -116,18 +115,17 @@ export class Human {
       const o = new THREE.Bone(); o.position.set(x, y, z); o.rotation.z = rz; this.b[name] = o; if (parent) this.b[parent].add(o); return o;
     };
     bone('pelvis', null, 0, HIP, 0);
-    bone('chest', 'pelvis', 0, 0.1, 0);
+    bone('chest', 'pelvis', 0, 0.1, 0); bone('spine', 'pelvis', 0, 0.1, 0);
     bone('head', 'chest', 0, 0.515, 0.006);
     for (const [s, L] of [[-1, 'L'], [1, 'R']] as const) {
       bone(`thigh${L}`, 'pelvis', s * HIP_X, 0, 0, s * LEG); bone(`shin${L}`, `thigh${L}`, 0, -THIGH, 0); bone(`foot${L}`, `shin${L}`, 0, -SHIN, 0, -s * LEG);
       bone(`cap${L}`, 'chest', s * SHOULDER[0], SHOULDER[1], SHOULDER[2], s * SPLAY);
-      bone(`arm${L}`, 'chest', s * SHOULDER[0], SHOULDER[1], SHOULDER[2], s * SPLAY); bone(`fore${L}`, `arm${L}`, 0, -UPPER, 0); bone(`hand${L}`, `fore${L}`, 0, -FORE, 0);
+      bone(`arm${L}`, 'chest', s * SHOULDER[0], SHOULDER[1], SHOULDER[2], s * SPLAY); bone(`fore${L}`, `arm${L}`, 0, -UPPER, 0); bone(`hand${L}`, `fore${L}`, 0, -FORE, 0); bone(`fingers${L}`, `hand${L}`, 0, -KNUCKLES, 0);
     }
-    const order = ['pelvis', 'chest', 'head', 'thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR', 'armL', 'armR', 'foreL', 'foreR', 'handL', 'handR', 'capL', 'capR'];
     this.material = material;
     this.skin = new THREE.SkinnedMesh(geometry, material);
     this.skin.add(this.b.pelvis); this.skin.updateMatrixWorld(true);
-    this.skin.bind(new THREE.Skeleton(order.map((n) => this.b[n])), new THREE.Matrix4());
+    this.skin.bind(new THREE.Skeleton(BONES.map((n) => this.b[n])), new THREE.Matrix4());
     this.skin.castShadow = true; this.skin.receiveShadow = true; this.skin.frustumCulled = false;
     this.root.add(this.skin);
     this.hit = new THREE.Mesh(hitGeometry, hitMaterial); this.hit.position.y = 0.95; this.hit.visible = false; this.root.add(this.hit);
@@ -147,9 +145,9 @@ export class Human {
     // In a run-up the feet reach ahead, which already leaves the hips behind.
     const lead = Math.max(0, s.feet.reduce((m, f) => m - (f.x - s.x) * Math.sin(s.yaw) / 2 - (f.z - s.z) * Math.cos(s.yaw) / 2, 0));
     const lag = THREE.MathUtils.clamp(-0.7 * (ahead(0) + ahead(1)) / 2, -0.32, 0.16) * (1 - air); const back = lag < 0 ? Math.min(0, lag + lead) : lag;
-    pelvis.position.set(0, lerp(Math.min(Math.max(down(0), down(1)) + ANKLE, s.tall), THIGH + SHIN - 0.02 + ANKLE, air) + s.jump - s.dip, -back);
-    pelvis.rotation.set(-lean * 0.35, turn, tilt * 0.4, 'YXZ');
-    b.chest.rotation.set(-lean * 0.65, twist, tilt * 0.6, 'XYZ');
+    pelvis.position.set(s.shift, lerp(Math.min(Math.max(down(0), down(1)) + ANKLE, s.tall), THIGH + SHIN - 0.02 + ANKLE, air) + s.jump - s.dip, -back);
+    pelvis.rotation.set(-lean * 0.35, turn, tilt * 0.4 + s.drop, 'YXZ');
+    b.chest.rotation.set(-lean * 0.65, twist, tilt * 0.6 - s.drop * 1.2, 'XYZ'); b.spine.quaternion.identity().slerp(b.chest.quaternion, 0.5);
 
     // Legs: feet stay where they were planted; hips, knees and heels follow.
     // Work in the root's space, so turn the planted feet into it.
@@ -200,7 +198,9 @@ export class Human {
       cap.quaternion.identity().slerp(arm.quaternion, 0.5);
       b[`fore${L}`].rotation.x = p[J.elbow + i];
       b[`hand${L}`].rotation.set(-p[J.wrist + i], p[J.palm + i] * side, 0);
+      b[`fingers${L}`].rotation.z = -side * (0.06 + 0.62 * s.curl);
     }
+    if (s.grip) { this.root.updateMatrixWorld(true); this.reachFor(s.grip, 0, s.grip.L); this.reachFor(s.grip, 1, s.grip.R); }
 
     // Eyes on the ball.
     const dx = ball.x - s.x; const dz = ball.z - s.z;
@@ -211,6 +211,24 @@ export class Human {
     const f = snap ? 1 : 0.14;
     this.look.yaw += (wantYaw - this.look.yaw) * f; this.look.pitch += (wantPitch - this.look.pitch) * f;
     b.head.rotation.set(this.look.pitch, this.look.yaw, 0, 'YXZ');
+  }
+
+  // Bring a hand (or the forearms, for a pass) onto the surface of the ball: turn
+  // the shoulder towards it and open or close the elbow, the way an arm does.
+  private reachFor(g: Grip, i: 0 | 1, k: number) {
+    if (k < 0.01) return; const L = i ? 'R' : 'L'; const arm = this.b[`arm${L}`]; const fore = this.b[`fore${L}`];
+    const from = qa.copy(arm.quaternion); const bend = fore.rotation.x; const parent = arm.parent!.getWorldQuaternion(qb); const back = qc.copy(parent).invert();
+    const at = t1.set(...g.at); const end = V(); const want = V(); const S = V(); const a = V(); const c = V(); const q = Q();
+    const tip = () => { arm.updateMatrixWorld(true); return g.arms ? end.set(0, -FORE * 0.8, 0).applyMatrix4(fore.matrixWorld) : end.set(0, -0.075, 0).applyMatrix4(this.b[`hand${L}`].matrixWorld); };
+    arm.getWorldPosition(S); tip(); const gap = a.copy(end).sub(at); if (gap.length() > 0.6) return; // someone else's ball
+    want.copy(gap).setLength(BALL + (g.arms ? 0.03 : 0.012)).add(at);
+    for (let n = 0; n < 4; n++) {
+      const need = want.distanceTo(S); const have = tip().distanceTo(S); fore.rotation.x = THREE.MathUtils.clamp(fore.rotation.x + (have - need) * 3.2, 0.02, 2.5);
+      tip(); a.copy(end).sub(S).normalize(); c.copy(want).sub(S).normalize(); q.setFromUnitVectors(a, c);
+      arm.quaternion.premultiply(parent).premultiply(q).premultiply(back);
+    }
+    arm.quaternion.slerp(from, 1 - k); fore.rotation.x = lerp(bend, fore.rotation.x, k); arm.updateMatrixWorld(true);
+    this.b[`cap${L}`].quaternion.identity().slerp(arm.quaternion, 0.5);
   }
 
   // Between the eyes, and which way the face points.
