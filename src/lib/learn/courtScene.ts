@@ -1,17 +1,14 @@
 import * as THREE from 'three';
 import { Human, KitMaterial, loadHuman } from './human';
-import { LOOKS, type Look, type LookId } from './looks';
-import { BALL_R, COURT, PATH, ZONE_POS, hudAt, lengthOf, WIDE, ballAt, flightFrom, sampleBall, samplePlayer, scripted, touches, zoneOf, type Lesson, type Step, type Team, type Zone } from './choreo';
+import { LOOK } from './looks';
+import { BALL_R, COURT, PATH, ZONE_POS, hudAt, lengthOf, WIDE, ballAt, ballTurns, flightFrom, sampleBall, samplePlayer, scripted, touches, zoneOf, type Lesson, type Step, type Team, type Zone } from './choreo';
 import { learnFigure } from '@/lib/vsbAssets';
 
 export type View = 'court' | 'top' | 'eyes';
 export interface Pick { team: Team; player: number }
 export interface Tick { time: number; step: number; zone: Zone; hud: string }
 interface Print { from: number; to: number; x: number; z: number; yaw: number } // from landing to lifting
-interface Options { onTick: (t: Tick) => void; onEnd: () => void; onPick: (p: Pick | null) => void; onZoom: (z: { in: boolean; out: boolean }) => void; onReady: () => void; onFail: () => void; label: (key: string) => string; look: LookId }
-
-const SKIN = ['#B97A50', '#8A5232', '#D9A27A', '#A5683F', '#C98F63', '#6E4028'];
-const HAIR = ['#14100E', '#0E0B0A', '#2A1B12', '#120E0C', '#1D1410', '#0C0A09'];
+interface Options { onTick: (t: Tick) => void; onEnd: () => void; onPick: (p: Pick | null) => void; onZoom: (z: { in: boolean; out: boolean }) => void; onReady: () => void; onFail: () => void; label: (key: string) => string }
 
 const ZONES: Zone[] = [1, 2, 3, 4, 5, 6];
 const TRAIL = 28; // points along the ball's path
@@ -36,6 +33,7 @@ export class CourtScene {
   private pads = new Map<Zone, { disc: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; label: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial> }>();
   private arrowMat!: THREE.MeshBasicMaterial;
   private tags: THREE.Sprite[] = []; private tagArt = new Map<string, { map: THREE.Texture; wide: number }>();
+  private names: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[] = []; private named = true;
   private links: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[] = [];
   private trail!: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>; private touch!: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private prints: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[] = []; private walks = new Map<string, Print[]>();
@@ -49,16 +47,14 @@ export class CourtScene {
   private ro: ResizeObserver; private io: IntersectionObserver;
   private owned: { dispose: () => void }[] = [];
   private stopped = false;
-  private look: Look;
-  private paints: ((l: Look) => void)[] = []; // everything that changes colour with the look
+  private turn = new THREE.Quaternion(); private axis = new THREE.Vector3();
 
   constructor(private canvas: HTMLCanvasElement, private lesson: Lesson, private opts: Options) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.look = LOOKS[opts.look];
-    this.build(); this.repaint();
+    this.build();
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(canvas.parentElement!);
     this.io = new IntersectionObserver(([e]) => { this.visible = e.isIntersecting; this.last = 0; this.dirty = true; }); this.io.observe(canvas);
     canvas.addEventListener('pointerdown', this.down); canvas.addEventListener('pointermove', this.move);
@@ -72,14 +68,8 @@ export class CourtScene {
 
   // Speed and direction: 1 plays, 0.5 is slow, negative goes backwards, 0 stops.
   setRate(rate: number) { this.rate = rate; this.last = 0; this.dirty = true; }
-  setLook(id: LookId) { if (LOOKS[id] === this.look) return; this.look = LOOKS[id]; this.repaint(); }
-  private repaint() {
-    this.paints.forEach((p) => p(this.look)); this.away.forEach((h) => h.material.wear(this.look.rivals));
-    this.dropTags(); this.worn = ''; this.dirty = true;
-  }
   private dropTags() { this.tagArt.forEach((a) => a.map.dispose()); this.tagArt.clear(); }
-  // A material whose colour comes from the look.
-  private tint<T extends THREE.Material & { color: THREE.Color }>(m: T, of: (l: Look) => string): T { this.paints.push((l) => m.color.set(of(l))); return this.own(m); }
+  setNamed(on: boolean) { this.named = on; this.dirty = true; }
   setFollow(player: number) { this.follow = player; this.dirty = true; }
   setView(v: View) {
     const was = this.view; this.view = v; this.glance = { yaw: 0, pitch: 0 }; this.fresh = true; this.setZoom(1);
@@ -114,25 +104,23 @@ export class CourtScene {
 
   private build() {
     const { scene } = this;
-    const sky = new THREE.HemisphereLight('#fff', '#000', 1.7); scene.add(sky);
-    const sun = new THREE.DirectionalLight('#fff', 2.6);
+    const sky = new THREE.HemisphereLight(LOOK.sky, LOOK.ground, 1.7); scene.add(sky);
+    const sun = new THREE.DirectionalLight(LOOK.sun, 2.6);
     sun.position.set(5, 13, 7); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536);
     Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 13, bottom: -13, near: 2, far: 32 });
     sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; sun.shadow.radius = 3;
-    const rim = new THREE.DirectionalLight('#fff', 1.1); rim.position.set(-6, 5, -10);
-    scene.add(sun, rim); const back = new THREE.Color(); scene.background = back;
-    this.paints.push((l) => { sky.color.set(l.sky); sky.groundColor.set(l.ground); sun.color.set(l.sun); rim.color.set(l.rim); back.set(l.back); });
+    const rim = new THREE.DirectionalLight(LOOK.rim, 1.1); rim.position.set(-6, 5, -10);
+    scene.add(sun, rim); scene.background = new THREE.Color(LOOK.back);
 
-    const plane = (w: number, d: number, of: (l: Look) => string, y: number) => {
-      const mat = this.tint(new THREE.MeshPhysicalMaterial({ roughness: 0.85 }), of); this.paints.push((l) => { mat.specularIntensity = l.sheen; });
-      const m = new THREE.Mesh(this.own(new THREE.PlaneGeometry(w, d)), mat);
+    const plane = (w: number, d: number, color: string, y: number) => {
+      const m = new THREE.Mesh(this.own(new THREE.PlaneGeometry(w, d)), this.own(new THREE.MeshPhysicalMaterial({ color, roughness: 0.85, specularIntensity: 0.12 })));
       m.rotation.x = -Math.PI / 2; m.position.y = y; m.receiveShadow = true; scene.add(m);
     };
-    plane(60, 60, (l) => l.floor, -0.02);
-    plane(15, 25, (l) => l.free, -0.01);
-    plane(9, 18, (l) => l.court, 0);
+    plane(60, 60, LOOK.floor, -0.02);
+    plane(15, 25, LOOK.free, -0.01);
+    plane(9, 18, LOOK.court, 0);
     // Lines: 5 cm, inside the court.
-    const lineMat = this.tint(new THREE.MeshBasicMaterial(), (l) => l.line);
+    const lineMat = this.own(new THREE.MeshBasicMaterial({ color: LOOK.line }));
     const line = (w: number, d: number, x: number, z: number) => {
       const m = new THREE.Mesh(this.own(new THREE.PlaneGeometry(w, d)), lineMat); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.006, z); scene.add(m);
     };
@@ -145,29 +133,31 @@ export class CourtScene {
       const [x, pz] = ZONE_POS[z];
       const disc = new THREE.Mesh(this.own(new THREE.CircleGeometry(0.62, 40)), this.own(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })));
       disc.rotation.x = -Math.PI / 2; disc.position.set(x, 0.008, pz); this.zoneMarks.add(disc);
-      const label = new THREE.Mesh(this.own(new THREE.PlaneGeometry(1, 1)), this.own(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })));
+      const label = new THREE.Mesh(this.own(new THREE.PlaneGeometry(1, 1)), this.own(new THREE.MeshBasicMaterial({ color: LOOK.zoneText, transparent: true, depthWrite: false })));
       label.rotation.x = -Math.PI / 2; label.position.set(x - 0.85, 0.012, pz + 0.75); this.zoneMarks.add(label);
       this.pads.set(z, { disc, label });
     }
     this.drawLabels();
     scene.add(this.zoneMarks);
 
-    this.arrowMat = this.tint(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), (l) => l.arrow);
+    this.arrowMat = this.own(new THREE.MeshBasicMaterial({ color: LOOK.arrow, transparent: true, opacity: 0, depthWrite: false }));
     PATH.forEach((from, i) => this.buildArrow(ZONE_POS[from], ZONE_POS[PATH[(i + 1) % 6]]));
 
-    this.ring = new THREE.Mesh(this.own(new THREE.RingGeometry(0.5, 0.6, 48)), this.tint(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), (l) => l.ring));
+    this.ring = new THREE.Mesh(this.own(new THREE.RingGeometry(0.5, 0.6, 48)), this.own(new THREE.MeshBasicMaterial({ color: LOOK.ring, transparent: true, depthWrite: false })));
     this.ring.rotation.x = -Math.PI / 2; this.ring.position.y = 0.016; scene.add(this.ring);
-    this.pickRing = new THREE.Mesh(this.own(new THREE.RingGeometry(0.66, 0.71, 48)), this.tint(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), (l) => l.pick));
+    this.pickRing = new THREE.Mesh(this.own(new THREE.RingGeometry(0.66, 0.71, 48)), this.own(new THREE.MeshBasicMaterial({ color: LOOK.pick, transparent: true, depthWrite: false })));
     this.pickRing.rotation.x = -Math.PI / 2; this.pickRing.position.y = 0.017; this.pickRing.visible = false; scene.add(this.pickRing);
 
     // Names above our players' heads, and lines between them on the floor.
     for (let i = 0; i < 6; i++) { const s = new THREE.Sprite(this.own(new THREE.SpriteMaterial({ transparent: true, depthTest: false, depthWrite: false }))); s.visible = false; s.renderOrder = 6; this.tags.push(s); scene.add(s); }
+    const flat = this.own(new THREE.PlaneGeometry(1, 1)); // their positions, lying on the floor at their feet
+    for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(flat, this.own(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }))); m.visible = false; m.renderOrder = 2; m.rotation.order = 'YXZ'; this.names.push(m); scene.add(m); }
     const strip = this.own(new THREE.PlaneGeometry(1, 0.09));
     for (let i = 0; i < Math.max(0, ...this.lesson.steps.map((s) => s.links?.length ?? 0)); i++) { const m = new THREE.Mesh(strip, this.own(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false }))); m.position.y = 0.015; m.visible = false; this.links.push(m); scene.add(m); }
 
     // Drawn a little oversize: at phone size a true ball is a few pixels.
-    const skin = this.own(ballTexture()); this.paints.push(skin.paint);
-    this.ball = new THREE.Mesh(this.own(new THREE.SphereGeometry(BALL_R * 1.45, 28, 20)), this.own(new THREE.MeshStandardMaterial({ map: skin.map, roughness: 0.55 })));
+    const { map, bump } = ballTexture(); this.own(map); this.own(bump);
+    this.ball = new THREE.Mesh(this.own(new THREE.SphereGeometry(BALL_R * 1.45, 40, 28)), this.own(new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 2, roughness: 0.5 })));
     this.ball.castShadow = true; scene.add(this.ball);
 
     this.buildTraces();
@@ -181,8 +171,8 @@ export class CourtScene {
       if (this.stopped) { geo.dispose(); return; }
       this.own(geo);
       for (let i = 0; i < 6; i++) {
-        const h = new Human(geo, new KitMaterial(this.look.team, SKIN[i], HAIR[i]), hitGeo, hitMat); this.home.push(h); scene.add(h.root);
-        const a = new Human(geo, new KitMaterial(this.look.rivals, SKIN[(i + 3) % 6], HAIR[(i + 2) % 6]), hitGeo, hitMat); this.away.push(a); scene.add(a.root);
+        const h = new Human(geo, new KitMaterial(LOOK.team), hitGeo, hitMat); this.home.push(h); scene.add(h.root);
+        const a = new Human(geo, new KitMaterial(LOOK.rivals), hitGeo, hitMat); this.away.push(a); scene.add(a.root);
       }
       this.lit = null; this.snap = true; this.dirty = true; this.last = 0; this.opts.onReady();
     }).catch(() => { if (!this.stopped) this.opts.onFail(); });
@@ -194,17 +184,16 @@ export class CourtScene {
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL * 6), 3)); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(TRAIL * 8).fill(1), 4));
     for (let i = 0; i < TRAIL - 1; i++) { const a = i * 2; index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     geo.setIndex(index);
-    this.trail = new THREE.Mesh(geo, this.tint(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), (l) => l.trail ?? '#fff'));
+    this.trail = new THREE.Mesh(geo, this.own(new THREE.MeshBasicMaterial({ color: LOOK.trail, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })));
     this.trail.frustumCulled = false; this.trail.visible = false; this.scene.add(this.trail);
-    this.touch = new THREE.Mesh(this.own(new THREE.RingGeometry(0.3, 0.335, 56)), this.tint(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, depthTest: false }), (l) => l.trace ?? '#fff'));
+    this.touch = new THREE.Mesh(this.own(new THREE.RingGeometry(0.3, 0.335, 56)), this.own(new THREE.MeshBasicMaterial({ color: LOOK.trace, transparent: true, depthWrite: false, depthTest: false })));
     this.touch.visible = false; this.touch.renderOrder = 5; this.scene.add(this.touch);
     const sole = new THREE.Shape(); // heel at -y, toes at +y
     sole.moveTo(0, -0.15); sole.bezierCurveTo(0.055, -0.15, 0.05, -0.05, 0.042, 0); sole.bezierCurveTo(0.065, 0.06, 0.06, 0.15, 0, 0.155);
     sole.bezierCurveTo(-0.06, 0.15, -0.065, 0.06, -0.042, 0); sole.bezierCurveTo(-0.05, -0.05, -0.055, -0.15, 0, -0.15);
     const foot = this.own(new THREE.ShapeGeometry(sole, 8));
-    for (let i = 0; i < 16; i++) { const m = new THREE.Mesh(foot, this.tint(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), (l) => l.trace ?? '#fff')); m.position.y = 0.013; m.scale.setScalar(1.3); m.visible = false; this.prints.push(m); this.scene.add(m); }
-    const grid = new THREE.GridHelper(60, 40); grid.position.y = -0.005; this.own(grid.geometry); const lines = this.own(new THREE.LineBasicMaterial()); grid.material = lines; this.scene.add(grid);
-    this.paints.push((l) => { grid.visible = !!l.grid; if (l.grid) lines.color.set(l.grid); });
+    for (let i = 0; i < 16; i++) { const m = new THREE.Mesh(foot, this.own(new THREE.MeshBasicMaterial({ color: LOOK.trace, transparent: true, depthWrite: false }))); m.position.y = 0.013; m.scale.setScalar(1.3); m.visible = false; this.prints.push(m); this.scene.add(m); }
+    const grid = new THREE.GridHelper(60, 40); grid.position.y = -0.005; this.own(grid.geometry); grid.material.dispose(); grid.material = this.own(new THREE.LineBasicMaterial({ color: LOOK.grid })); this.scene.add(grid);
   }
 
   // Every place one of our players puts a foot down during a step.
@@ -221,7 +210,7 @@ export class CourtScene {
   }
 
   private drawTraces(step: Step, t: number, lit: number | null) {
-    const on = !!this.look.trace && this.home.length > 0; const now = scripted(step, t);
+    const on = this.home.length > 0; const now = scripted(step, t);
     // Steps just taken fade out; the next few show where the feet are going.
     const walk = on && lit !== null && this.view !== 'eyes' ? this.walk(step, lit) : []; let next = 0;
     const shown = walk.flatMap((p) => {
@@ -256,23 +245,22 @@ export class CourtScene {
     const g = c.getContext('2d')!; g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 3; g.strokeRect(0, 0, 32, 32);
     const tex = this.own(new THREE.CanvasTexture(c)); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(76, 8);
     tex.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
-    const net = new THREE.Mesh(this.own(new THREE.PlaneGeometry(9.5, 1)), this.tint(new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false }), (l) => l.mesh));
-    this.paints.push((l) => { net.material.opacity = l.meshOpacity; });
+    const net = new THREE.Mesh(this.own(new THREE.PlaneGeometry(9.5, 1)), this.own(new THREE.MeshBasicMaterial({ color: LOOK.mesh, map: tex, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false })));
     net.position.y = COURT.net - 0.5; this.scene.add(net);
-    const tape = this.tint(new THREE.MeshStandardMaterial({ roughness: 0.7 }), (l) => l.tape);
+    const tape = this.own(new THREE.MeshStandardMaterial({ color: LOOK.tape, roughness: 0.7 }));
     for (const [y, h] of [[COURT.net - 0.035, 0.07], [COURT.net - 1, 0.05]]) {
       const m = new THREE.Mesh(this.own(new THREE.BoxGeometry(9.5, h, 0.03)), tape); m.position.y = y; this.scene.add(m);
     }
-    const post = this.own(new THREE.CylinderGeometry(0.055, 0.055, COURT.net + 0.1, 16)); const steel = this.tint(new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.4 }), (l) => l.post);
+    const post = this.own(new THREE.CylinderGeometry(0.055, 0.055, COURT.net + 0.1, 16)); const steel = this.own(new THREE.MeshStandardMaterial({ color: LOOK.post, roughness: 0.4, metalness: 0.4 }));
     for (const x of [-5, 5]) { const m = new THREE.Mesh(post, steel); m.position.set(x, (COURT.net + 0.1) / 2, 0); m.castShadow = true; this.scene.add(m); }
   }
 
   private buildHall() {
-    const flat = (of: (l: Look) => string) => this.tint(new THREE.MeshBasicMaterial(), of);
+    const flat = (color: string) => this.own(new THREE.MeshBasicMaterial({ color }));
     const box = (w: number, h: number, d: number, x: number, y: number, z: number, m: THREE.Material) => {
       const b = new THREE.Mesh(this.own(new THREE.BoxGeometry(w, h, d)), m); b.position.set(x, y, z); this.hall.add(b);
     };
-    const wall = flat((l) => l.wall); const pad = flat((l) => l.pad); const roof = flat((l) => l.roof); const beam = flat((l) => l.beam); const lamp = flat(() => '#F3F6FA');
+    const wall = flat(LOOK.wall); const pad = flat(LOOK.pad); const roof = flat(LOOK.roof); const beam = flat(LOOK.beam); const lamp = flat(LOOK.lamp);
     for (const x of [-12, 12]) { box(0.2, 9, 40, x, 4.5, 0, wall); box(0.3, 2, 40, x * 0.99, 1, 0, pad); }
     for (const z of [-20, 20]) { box(24, 9, 0.2, 0, 4.5, z, wall); box(24, 2, 0.3, 0, 1, z * 0.99, pad); }
     box(24, 0.2, 40, 0, 9.1, 0, roof);
@@ -298,11 +286,11 @@ export class CourtScene {
   }
 
   private tagFor(text0: string, star: boolean) {
-    const [paper, ink] = (star && this.look.starTag) || [this.look.tag, this.look.tagText]; const key = `${text0}/${paper}`;
+    const [paper, ink] = star ? LOOK.starTag : LOOK.tag; const key = `${text0}/${paper}`;
     let art = this.tagArt.get(key); if (art) return art;
     const c = document.createElement('canvas'); const g = c.getContext('2d')!; const font = '700 60px "Barlow Condensed", sans-serif'; const text = this.opts.label(text0);
     g.font = font; c.width = Math.ceil(g.measureText(text).width) + 44; c.height = 84;
-    g.fillStyle = paper; g.beginPath(); g.roundRect(0, 0, c.width, 84, this.look.tagRound); g.fill();
+    g.fillStyle = paper; g.beginPath(); g.roundRect(0, 0, c.width, 84, 42); g.fill();
     g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ink; g.fillText(text, c.width / 2, 45);
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; art = { map, wide: c.width / 84 }; this.tagArt.set(key, art); return art;
   }
@@ -380,12 +368,12 @@ export class CourtScene {
   }
 
   private draw() {
-    const { look } = this;
     const { index, step, t } = this.stepAt();
-    const b = sampleBall(step, t); this.ball.position.set(b[0], b[1] + BALL_R * 0.45, b[2]); this.ball.rotation.set(-b[2] * 1.6, 0, -b[0] * 1.6);
+    const b = sampleBall(step, t); this.ball.position.set(b[0], b[1] + BALL_R * 0.45, b[2]);
+    this.ball.quaternion.identity(); for (const q of ballTurns(step, t)) this.ball.quaternion.premultiply(this.turn.setFromAxisAngle(this.axis.set(...q.axis), q.angle));
     const lit = step.focus ? step.focus(t) : this.follow;
     const glow = step.glow?.(t) ?? []; const worn = [lit, ...glow].join();
-    if (worn !== this.worn || this.snap) { this.home.forEach((h, i) => { h.material.wear(i === lit || glow.includes(i) ? look.star : look.team); }); this.worn = worn; }
+    if (worn !== this.worn || this.snap) { this.home.forEach((h, i) => { h.material.wear(i === lit || glow.includes(i) ? LOOK.star : LOOK.team); }); this.worn = worn; }
     this.lit = lit;
     this.home.forEach((h, i) => h.apply(samplePlayer(step, 'home', i, t), this.ball.position, this.snap));
     this.away.forEach((h, i) => h.apply(samplePlayer(step, 'away', i, t), this.ball.position, this.snap));
@@ -398,31 +386,52 @@ export class CourtScene {
     this.zoneMarks.visible = this.lesson.zones || !!step.pads;
     if (this.zoneMarks.visible) this.pads.forEach(({ disc, label }, z) => {
       const on = !this.lesson.zones ? false : pad ? z === pad : z === zone;
-      disc.material.color.set(on ? look.zoneOn : look.zone); disc.material.opacity = look.zoneOpacity[on ? 1 : 0]; label.material.color.set(look.zoneText); label.material.opacity = on ? 1 : 0.75;
+      disc.material.color.set(on ? LOOK.zoneOn : LOOK.zone); disc.material.opacity = on ? 0.36 : 0.2; label.material.opacity = on ? 1 : 0.75;
+      // The player standing here already carries this number.
+      if (this.named && step.names && this.home.length && this.view !== 'eyes') this.home.forEach((_, i) => { if (step.names!(t, i) !== `spot${z}`) return; const p = samplePlayer(step, 'home', i, t); label.material.opacity *= THREE.MathUtils.smoothstep(Math.hypot(p.x - ZONE_POS[z][0], p.z - ZONE_POS[z][1]), 0.5, 1.4); });
     });
     this.arrowMat.opacity = step.arrows(t) * 0.8;
     const m = step.marks?.find((x) => t >= x.from && t <= x.to); this.mark.visible = !!m;
     if (m) {
       const upright = m.at[1] > 0.5; const age = t - m.from;
       this.mark.position.set(m.at[0], m.at[1] + 0.02, m.at[2]); this.mark.rotation.x = upright ? 0 : -Math.PI / 2;
-      this.mark.scale.setScalar(1 + 0.9 * Math.exp(-age * 5)); this.mark.material.color.set(m.good ? look.good : look.bad);
+      this.mark.scale.setScalar(1 + 0.9 * Math.exp(-age * 5)); this.mark.material.color.set(m.good ? LOOK.good : LOOK.bad);
     }
     this.links.forEach((l, i) => {
       const k = step.links?.[i]; l.visible = !!k && this.home.length > 0; if (!k) return;
       const a = samplePlayer(step, 'home', k.a, t); const z = samplePlayer(step, 'home', k.b, t); const long = Math.max(0.01, Math.hypot(z.x - a.x, z.z - a.z) - 0.9);
       l.position.x = (a.x + z.x) / 2; l.position.z = (a.z + z.z) / 2; l.scale.x = long; l.rotation.set(-Math.PI / 2, 0, Math.atan2(-(z.z - a.z), z.x - a.x));
-      l.material.color.set(!k.good ? look.link : k.good(t) ? look.good : look.bad);
+      l.material.color.set(!k.good ? LOOK.link : k.good(t) ? LOOK.good : LOOK.bad);
     });
     this.aim(cut); this.drawTraces(step, t, lit);
     this.tags.forEach((s, i) => {
-      const key = this.home.length ? step.tags?.(t, i) : null; s.visible = !!key && !(this.view === 'eyes' && this.seer() === this.home[i]); if (!s.visible || !key) return;
+      const key = this.home.length ? step.tags?.(t, i) ?? (this.view === 'eyes' && this.named ? step.names?.(t, i) : null) : null; s.visible = !!key && !(this.view === 'eyes' && this.seer() === this.home[i]); if (!s.visible || !key) return;
       const p = samplePlayer(step, 'home', i, t); const art = this.tagFor(key, i === lit || glow.includes(i)); if (s.material.map !== art.map) { s.material.map = art.map; s.material.needsUpdate = true; }
       // The same size on screen however far away, like a caption.
       s.position.set(p.x, 2.3 + p.jump, p.z); const far = this.camera.position.distanceTo(s.position); const h = Math.max(this.canvas.clientHeight, 1); const px = h > 500 ? 26 : 21;
       const size = (2 * far * Math.tan((this.camera.fov * Math.PI) / 360) * px) / h; s.scale.set(size * art.wide, size, 1);
     });
+    this.drawNames(step, t, lit, glow);
     this.renderer.render(this.scene, this.camera);
     this.opts.onTick({ time: this.time, step: index, zone, hud: hudAt(step, t) });
+  }
+
+  // Each player's position in front of their feet, turned to be read from here.
+  // On the floor, so it never covers the ball or anyone's hands.
+  private drawNames(step: Step, t: number, lit: number | null, glow: number[]) {
+    const on = this.home.length > 0 && this.named && this.view !== 'eyes'; const h = Math.max(this.canvas.clientHeight, 1); const px = h > 500 ? 26 : 20;
+    const { az, el } = this.cam; const [sx, sz] = [Math.sin(az), Math.cos(az)]; // towards the viewer
+    const shown = this.names.flatMap((m, i) => {
+      const key = on ? step.names?.(t, i) : null; m.visible = !!key; if (!key) return [];
+      const p = samplePlayer(step, 'home', i, t); const art = this.tagFor(key, i === lit || glow.includes(i)); if (m.material.map !== art.map) { m.material.map = art.map; m.material.needsUpdate = true; }
+      const far = this.camera.position.distanceTo(m.position.set(p.x, 0, p.z)); const size = (2 * far * Math.tan((this.camera.fov * Math.PI) / 360) * px) / h;
+      const deep = size / Math.max(0.45, Math.sin(el)); m.scale.set(size * art.wide, deep, 1); m.rotation.set(-Math.PI / 2, az, 0);
+      return [{ m, wide: size * art.wide, deep, x: p.x * sz - p.z * sx, y: p.x * sx + p.z * sz + 0.64 + deep / 2, p }];
+    });
+    // Two that would overlap slide apart, the nearer one towards the viewer.
+    shown.sort((a, b) => a.y - b.y);
+    shown.forEach((b, i) => { for (const a of shown.slice(0, i)) { const side = (a.wide + b.wide) / 2 + 0.05 - Math.abs(a.x - b.x); const over = (a.deep + b.deep) / 2 + 0.05 - (b.y - a.y); if (side > 0 && over > 0) b.y += over * THREE.MathUtils.smoothstep(side, 0, 0.3); } });
+    for (const { m, x, y } of shown) m.position.set(x * sz + y * sx, 0.02, y * sz - x * sx);
   }
 
   private aim(cut: boolean) {
@@ -450,15 +459,24 @@ export class CourtScene {
   }
 }
 
-// Six panels in three colours, redrawn when the look changes.
+// A real volleyball: 18 panels in six groups of three, each group turned a
+// quarter against its neighbours, with sunken seams. Worked out for every
+// point of the ball, so nothing is squeezed at the poles.
 function ballTexture() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d')!;
-  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
-  const paint = (l: Look) => {
-    for (let i = 0; i < 6; i++) { g.fillStyle = l.ball[i % 3]; g.fillRect((i * 256) / 6, 0, 256 / 6 + 1, 128); }
-    g.strokeStyle = l.seam; g.lineWidth = 2;
-    for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo((i * 256) / 6, 0); g.lineTo((i * 256) / 6, 128); g.stroke(); }
-    map.needsUpdate = true;
-  };
-  return { map, paint, dispose: () => map.dispose() };
+  const W = 768; const H = 384; const rgb = (hex: string) => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const paint = LOOK.ball.map(rgb); const seam = rgb(LOOK.seam); const skin = new ImageData(W, H); const dents = new ImageData(W, H);
+  const bend = (a: number, b: number) => Math.atan(a / Math.abs(b)) / (Math.PI / 4); // -1..1 across a group, even all the way
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const th = ((j + 0.5) / H) * Math.PI; const ph = ((i + 0.5) / W) * Math.PI * 2;
+    const x = -Math.cos(ph) * Math.sin(th); const y = Math.cos(th); const z = Math.sin(ph) * Math.sin(th); const [ax, ay, az] = [Math.abs(x), Math.abs(y), Math.abs(z)];
+    // Across the strips, and along them.
+    const [u, v] = ax >= ay && ax >= az ? [bend(y, x), bend(z, x)] : ay >= az ? [bend(z, y), bend(x, y)] : [bend(x, z), bend(y, z)];
+    const strip = Math.min(2, Math.floor((u + 1) * 1.5)); const colour = paint[strip === 1 ? 0 : (strip === 0) === (x + y + z > 0) ? 1 : 2];
+    const edge = Math.min(Math.abs(Math.abs(u) - 1 / 3), 1 - Math.abs(u), 1 - Math.abs(v)); const line = THREE.MathUtils.smoothstep(edge, 0.012, 0.04);
+    const at = (j * W + i) * 4; const deep = 255 * THREE.MathUtils.smoothstep(edge, 0, 0.11);
+    for (let k = 0; k < 3; k++) { skin.data[at + k] = THREE.MathUtils.lerp(seam[k], colour[k], line); dents.data[at + k] = deep; }
+    skin.data[at + 3] = dents.data[at + 3] = 255;
+  }
+  const draw = (d: ImageData) => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d')!.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; };
+  const map = draw(skin); map.colorSpace = THREE.SRGBColorSpace; return { map, bump: draw(dents) };
 }

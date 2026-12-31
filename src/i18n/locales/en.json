@@ -801,6 +801,10 @@
           "title": "Serve",
           "body": "Low toss in front of your hitting arm. Step, then hit the middle of the ball with a firm, flat hand."
         },
+        "jumpFloat": {
+          "title": "Jump float serve",
+          "body": "Toss low with both hands as you walk in, then hop off your left foot. A short, firm hit with no spin makes the ball wobble."
+        },
         "jumpServe": {
           "title": "Jump serve",
           "body": "Toss high and forward, run in like a spike, and take off behind the line. Learn the standing serve first."
@@ -844,6 +848,274 @@
         "wipe": {
           "title": "Off the block and out",
           "body": "Hit the blocker's outside hand on purpose. The ball flies out, they touched it last, and it's your point."
+        },
+        "underServe": {
+          "title": "Start with an underhand serve",
+          "body": "Hold the ball low in front, swing your other arm from behind, and let go just before you hit it. It's allowed, and it's the easiest way to get the ball over."
+        },
+        "highPass": {
+          "title": "Pass high, not hard",
+          "body": "A high ball in the middle gives everyone time to get there. It doesn't have to be perfect."
+        },
+        "easyOver": {
+          "title": "Not sure? Send it over",
+          "body": "If the pass goes wrong, play the ball high and deep over the net. They have to start again, and you get time to reset."
+        },
+        "rollBack": {
+          "title": "Roll the ball back under the net",
+          "body": "After the rally, roll it along the floor to their server. Don't throw it while people aren't looking."
+        },
+        "stopBall": {
+          "title": "Loose ball on court? Stop",
+          "body": "Shout \"stop\" straight away. Landing on a ball is an easy way to hurt an ankle. Clear it, then replay the rally."
+        },
+        "offNet": {
+          "title": "Easy ball coming? Step off the net",
+          "body": "If they can't attack, don't stay to block. Front players step back so they have room to run in and hit."
+        },
+        "digHigh": {
+          "title": "Dig it high into the middle",
+          "body": "Don't try to hit a perfect pass off a hard spike. Up and towards the middle is enough for someone to set it."
+        },
+        "digAttack": {
+          "title": "Now attack back",
+          "body": "The blocker lands, turns and sets. The front left player has already moved back, ready to run in."
+        },
+        "backToBase": {
+          "title": "Ball's over? Back to your spot",
+          "body": "Don't stand and watch your attack. Go back to your defence spot while they play the ball."
+        },
+        "callFree": {
+          "title": "\"Free!\"",
+          "body": "Shout it when they can only push an easy ball over. Your team stops blocking and gets ready to attack."
+        },
+        "callOut": {
+          "title": "\"Out!\"",
+          "body": "The player beside the ball sees the line best. Shout early, put your hands up and let it drop."
+        },
+        "helpSet": {
+          "title": "\"I'll set!\"",
+          "body": "If the setter takes the first ball, they can't take the second. Someone near the net calls it and sets instead."
+        },
+        "callTip": {
+          "title": "\"Tip!\"",
+          "body": "From the back you see the soft ball first. Shout, and the closest player runs forward to pick it up."
+        },
+        "huddle": {
+          "title": "Come together after each point",
+          "body": "Win or lose the point, meet in the middle for a second. A quick \"nice try\" helps new players more than advice."
+        },
+        "serveDeep": {
+          "title": "Serve deep",
+          "body": "Aim for the last metre or two. They have to pass while moving back, and the ball has further to go to their setter."
+        },
+        "serveShort": {
+          "title": "Serve short",
+          "body": "When they all stand deep, drop it in front of them. Same swing, just softer."
+        },
+        "serveBetween": {
+          "title": "Serve between two players",
+          "body": "Each one thinks the other will take it. You don't need power for this one."
+        },
+        "serveNet": {
+          "title": "Touches the net and drops over? Good",
+          "body": "A serve can brush the net. If it goes over and lands in, it's your point."
+        },
+        "serveRun": {
+          "title": "Serve, then run in",
+          "body": "You're a defender as soon as you've hit it. Get to your spot before they attack."
+        },
+        "options": {
+          "title": "Good pass? Use anyone",
+          "body": "The setter is at the net with three hitters ready. Choose the one with the fewest blockers in front."
+        },
+        "farPass": {
+          "title": "Pass is short? Go high to the outside",
+          "body": "Away from the net, a quick set is risky. A high ball to the left gives the hitter time."
+        },
+        "bumpSet": {
+          "title": "Too low for your hands? Use your arms",
+          "body": "A set with your forearms is fine. Get under the ball, face your target and lift it high."
+        },
+        "dump": {
+          "title": "Surprise: play it over yourself",
+          "body": "Everyone waits for the set, and the setter drops it over instead. Only do this from the front row."
+        },
+        "lineUp": {
+          "title": "Watch the hitter, not the ball",
+          "body": "Once the ball is set, look at the hitter's run and stand in front of their hitting arm."
+        },
+        "closeGap": {
+          "title": "Two blockers, no gap",
+          "body": "The outside blocker picks the spot. The middle moves next to them so the ball can't go between you."
+        },
+        "dropOff": {
+          "title": "Hitter far from the net? Don't jump",
+          "body": "From that far back, the ball comes over slower. Step back and help dig instead."
+        },
+        "blockTouch": {
+          "title": "Off the block, you still have three",
+          "body": "A block isn't one of your three touches. Even the blocker can take the next one."
+        },
+        "netBall": {
+          "title": "The ball can touch the net",
+          "body": "During a rally, a ball that brushes the net and goes over is still in play. Be ready for it to drop."
+        },
+        "touchedOut": {
+          "title": "Touched it last? It's yours",
+          "body": "If the ball comes off you and lands out, they get the point. If you're leaving it, move right away from it."
+        },
+        "chase": {
+          "title": "You can chase it off the court",
+          "body": "The lines are for the ball landing, not for you. Run out, play it back, and you still have the touches you had left."
+        },
+        "backFault": {
+          "title": "Back player jumping too close",
+          "body": "From the back row, take off behind the 3 metre line to hit a high ball. This one jumped in front of it, so it's a fault."
+        },
+        "serveBlock": {
+          "title": "You can't block a serve",
+          "body": "Wait for the serve to come over and pass it. Blocking it at the net gives them the point."
+        },
+        "jog": {
+          "title": "Start with an easy jog",
+          "body": "A few laps around your half until you feel warm. Go slowly enough to talk."
+        },
+        "armCircles": {
+          "title": "Loosen your shoulders",
+          "body": "Big, slow swings from behind you to above your head. Do this before you hit or serve hard."
+        },
+        "squats": {
+          "title": "Wake up your legs",
+          "body": "Sit back as if there's a chair behind you, heels on the floor. Volleyball is played with bent knees."
+        },
+        "landTwo": {
+          "title": "Land on two feet",
+          "body": "Jump, then land softly on both feet with your knees bent. Practise it now, because you'll do it all game."
+        },
+        "partner": {
+          "title": "Pass with a partner",
+          "body": "Stand about four metres apart. Try ten in a row with your arms, then ten with your hands."
+        },
+        "circle": {
+          "title": "Keep it up in a circle",
+          "body": "Six people, one ball. Call \"mine\" before every touch and count how many you get."
+        },
+        "closeServe": {
+          "title": "Serve from closer first",
+          "body": "Start halfway up the court. When most of them go over, take two steps back and carry on."
+        },
+        "dryRun": {
+          "title": "Practise the run-up without a ball",
+          "body": "Get the steps and the jump right first. Adding the ball is much easier after that."
+        },
+        "lungeSave": {
+          "title": "Ball to the side? Take a big step",
+          "body": "Step out wide with the leg on that side and get your arms under the ball."
+        },
+        "runUnder": {
+          "title": "Short ball? Run, then stop",
+          "body": "Get there first, then stop low before you play it. Passing while still running sends the ball anywhere."
+        },
+        "handsFirst": {
+          "title": "High ball? Use your hands",
+          "body": "The first touch doesn't have to be with your arms. If it's above your head, play it with your fingertips."
+        },
+        "oneArmSave": {
+          "title": "Can't reach? One arm is fine",
+          "body": "Two arms are better, but one arm is better than none. Just get it up so someone else can help."
+        },
+        "setRun": {
+          "title": "Run as they serve",
+          "body": "Wait behind your front row. The moment they hit the serve, run to the net, a little right of the middle."
+        },
+        "setEarly": {
+          "title": "Be there before the ball",
+          "body": "Stop first, then set. Turn to face the left side with your hands already up above your forehead."
+        },
+        "setSame": {
+          "title": "Look the same every time",
+          "body": "Stand the same way whether you set forward or back. If blockers can't guess, your hitter faces fewer of them."
+        },
+        "setCover": {
+          "title": "Follow your set",
+          "body": "After you set, move towards your hitter and stay low. If the ball gets blocked back, you can save it."
+        },
+        "setBlock": {
+          "title": "Block, then set",
+          "body": "In the front row you block on the right first. Land, turn, and get back to your setting spot."
+        },
+        "outPass": {
+          "title": "Pass, then attack",
+          "body": "Teams often serve at you. Make a good pass first, then go out to the left and get ready to hit."
+        },
+        "outWide": {
+          "title": "Start wide",
+          "body": "Begin near the sideline and run in at an angle. You can see the ball, the setter and the block all at once."
+        },
+        "outLine": {
+          "title": "Block inside? Hit the line",
+          "body": "When the block leaves the side open, hit straight down the sideline."
+        },
+        "outCross": {
+          "title": "Block on the line? Go across",
+          "body": "When the block covers the sideline, hit across the court. It is the longest and safest shot."
+        },
+        "outBlock": {
+          "title": "Block on the left",
+          "body": "When they attack from their right, you set the block. Line up with the hitter and let your middle close next to you."
+        },
+        "midEarly": {
+          "title": "Jump before the set",
+          "body": "Run in while the pass is in the air. You should be jumping as the setter touches the ball."
+        },
+        "midFake": {
+          "title": "Jump even without the ball",
+          "body": "Run in like you will hit it. Their middle jumps with you, and your outside gets an easier shot."
+        },
+        "midRead": {
+          "title": "Wait, then go",
+          "body": "Start in the middle with your hands up. Watch their setter, then move fast to where the ball goes."
+        },
+        "midOff": {
+          "title": "Get off the net",
+          "body": "After you block, back away from the net straight away. You need room to run in and attack again."
+        },
+        "midBack": {
+          "title": "Your turn at the back",
+          "body": "We play without a libero, so you stay on at the back. Pass with calm arms and cover the middle."
+        },
+        "oppRight": {
+          "title": "Attack from the right",
+          "body": "The set comes from behind the setter. Wait until you see it, then run in and hit."
+        },
+        "oppBlock": {
+          "title": "Stop their outside",
+          "body": "Most sets go to their outside, right in front of you. Get there early and reach over the net."
+        },
+        "oppBack": {
+          "title": "Attack from the back too",
+          "body": "In the back row, jump from behind the 3 m line. You can land in front of it."
+        },
+        "oppSet": {
+          "title": "Setter dug it? You set",
+          "body": "The setter can't touch the ball twice in a row. Call it and set the second ball high to the left."
+        },
+        "fourEach": {
+          "title": "Four a side",
+          "body": "Stand in a diamond: one at the net, two at the sides, one at the back. The one at the net sets."
+        },
+        "threeEach": {
+          "title": "Three a side",
+          "body": "One sets at the net, two cover the back. Use a shorter court if there is too much space."
+        },
+        "twoEach": {
+          "title": "Two a side",
+          "body": "One passes, the other sets, and the passer hits. You both do everything, so you learn fast."
+        },
+        "catchSet": {
+          "title": "New players? Catch the second ball",
+          "body": "Let the setter catch it, then throw it up high. It is not a real rule, but rallies last longer and everyone gets to hit."
         }
       },
       "homeTitle": "New to volleyball?",
@@ -898,6 +1170,66 @@
         "attacks": {
           "title": "Ways to attack",
           "intro": "Six ways to finish a rally."
+        },
+        "first": {
+          "title": "Your first game",
+          "intro": "Five simple things that make a first game easier and safer."
+        },
+        "turn": {
+          "title": "From defence to attack",
+          "intro": "What to do after a dig or an easy ball, and after you attack."
+        },
+        "talk": {
+          "title": "Talking on court",
+          "intro": "Short words to shout, and when to shout them."
+        },
+        "serving": {
+          "title": "Where to serve",
+          "intro": "Placing the ball wins more points than hitting it hard."
+        },
+        "setting": {
+          "title": "Choosing who to set",
+          "intro": "How a setter decides, from a perfect pass to a messy one."
+        },
+        "blocking": {
+          "title": "Blocking well",
+          "intro": "Where to stand, when to jump, and when not to."
+        },
+        "rules": {
+          "title": "More rules to know",
+          "intro": "Five calls that surprise new players."
+        },
+        "warmup": {
+          "title": "Warm up first",
+          "intro": "Five minutes before you play, so your body is ready to jump."
+        },
+        "practice": {
+          "title": "Practise together",
+          "intro": "Four easy things to try before the game starts."
+        },
+        "saves": {
+          "title": "Saving difficult balls",
+          "intro": "What to do when the ball isn't coming straight to you."
+        },
+        "playSetter": {
+          "title": "Play as setter",
+          "intro": "You touch the ball more than anyone. Get there early and make your hitters look good."
+        },
+        "playOutside": {
+          "title": "Play as outside",
+          "intro": "You pass, then you attack from the left. The busiest job on court."
+        },
+        "playMiddle": {
+          "title": "Play as middle",
+          "intro": "Quick attacks and the most blocking. You are always moving at the net."
+        },
+        "playOpposite": {
+          "title": "Play as opposite",
+          "intro": "You attack from the right, block their best side, and help when the setter can't set."
+        },
+        "fewer": {
+          "title": "Fewer than six players",
+          "intro": "Not enough people? Play anyway. Four, three or two a side all work."
         }
       },
       "hud": {
@@ -913,10 +1245,13 @@
         "fault": "Fault",
         "free": "Free to move",
         "dig": "Dig",
-        "covered": "Covered"
+        "covered": "Covered",
+        "playOn": "Play on",
+        "replay": "Replay",
+        "catch": "Catch it"
       },
       "viewEyes": "Player",
-      "look": "Change style",
+      "names": "Show positions",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "unpick": "Stop following this player",
@@ -931,14 +1266,26 @@
       "groups": {
         "start": "Start here",
         "team": "Play as a team",
-        "better": "Get better"
+        "better": "Get better",
+        "role": "Play your role"
       },
       "tags": {
+        "spot1": "1 Back right",
+        "spot2": "2 Front right",
+        "spot3": "3 Front middle",
+        "spot4": "4 Front left",
+        "spot5": "5 Back left",
+        "spot6": "6 Back middle",
         "setter": "Setter",
         "outside": "Outside",
         "middle": "Middle",
         "opposite": "Opposite",
-        "mine": "Mine!"
+        "mine": "Mine!",
+        "free": "Free!",
+        "out": "Out!",
+        "iSet": "I'll set!",
+        "tip": "Tip!",
+        "stop": "Stop!"
       }
     },
     "nav": {

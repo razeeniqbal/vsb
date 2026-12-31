@@ -55,7 +55,7 @@ for (const { steps } of LESSONS) for (const s of steps) {
   ok(fine === (s.id !== 'overlap'), `${s.id} order before the serve is ${fine}`);
 }
 { // The back-row hitter leaves the floor behind the 3 m line.
-  for (const [id, i] of [['backRow', 1], ['s51front', 2]]) {
+  for (const [id, i] of [['backRow', 2], ['s51front', 2], ['oppBack', 2]]) {
     const s = LESSONS.flatMap((l) => l.steps).find((x) => x.id === id); let last = null, up = false;
     for (let t = 2.6; t < s.duration && !up; t += 1 / 120) { const q = samplePlayer(s, 'home', i, t); if (q.jump > 0) up = true; else last = q; }
     ok(up && Math.min(...last.feet.map((f) => f.z - Math.cos(f.yaw) * 0.2)) > 3, `${id} takes off behind the attack line`);
@@ -69,7 +69,7 @@ for (const { steps } of LESSONS) for (const s of steps) {
   const raw = { ...s, warp: undefined }; const everyone = ['home', 'away'].flatMap((k) => s[k].map((_, i) => [k, i]));
   const pose = (k, i, t) => { const q = samplePlayer(raw, k, i, t); fig.apply(q, v.set(0, 2, 0), true); fig.root.updateMatrixWorld(true); return q; };
   for (const e of s.ball) {
-    const at = e.fly ?? e.roll; if (!at || at[1] < 0.8) continue; touches++;
+    const at = e.fly ?? e.roll; if (!at || at[1] < 0.8 || (Math.abs(at[2]) < 0.02 && at[1] < 2.5)) continue; touches++; // the second is the net, not a hand
     let near = 9; const ball = new THREE.Vector3(...at);
     for (const [k, i] of everyone) { pose(k, i, e.t); for (const h of ['L', 'R']) near = Math.min(near, fig.palm(h).distanceTo(ball), fig.b[`hand${h}`].getWorldPosition(v).distanceTo(ball)); }
     worstHand = Math.max(worstHand, near); ok(near < 0.27, `${s.id} nobody's hand at the ball at ${e.t.toFixed(2)}: ${near.toFixed(2)}`);
@@ -80,6 +80,15 @@ for (const { steps } of LESSONS) for (const s of steps) {
     q.feet.forEach((f, n) => { if (f.y > 0) return; const toe = fig.b[`foot${n ? 'R' : 'L'}`].localToWorld(v.set(0, -0.09, -0.13)); const d = Math.hypot(toe.x - f.x + Math.sin(f.yaw) * 0.13, toe.y, toe.z - f.z + Math.cos(f.yaw) * 0.13); if (d > worstFoot) worstFoot = d; ok(d < 0.03, `${s.id} ${k} ${i} foot slides at ${t.toFixed(2)}: ${d.toFixed(2)}`); });
     ok(fig.b.pelvis.position.y > 0.5, `${s.id} ${k} ${i} sinks at ${t.toFixed(2)}: ${fig.b.pelvis.position.y.toFixed(2)}`);
   }
+}
+// At a serve, both the rows and the front/back pairs stand in rotation order (FIVB 7.4).
+for (const l of LESSONS) for (const s of l.steps) {
+  const first = hits(s)[0]; if (!first || Math.abs(first.at[2]) < 8.5 || ['warmup', 'practice'].includes(l.id) || s.id === 'overlap') continue;
+  const ours = first.at[2] > 0; const at = {}; const t0 = s.warp ? [...Array(2000).keys()].map((k) => k / 200).find((t) => s.warp(t) >= first.t) ?? 0 : first.t;
+  for (let i = 0; i < 6; i++) at[zoneOf(i, s.rotations(t0))] = samplePlayer(s, 'home', i, Math.max(0, t0 - 0.01));
+  if (ours) continue; // the serving team is free
+  for (const [a, b] of [[4, 3], [3, 2], [5, 6], [6, 1]]) ok(at[a].x < at[b].x, `${l.id}/${s.id} spot ${a} is not left of spot ${b} at the serve`);
+  for (const [f, b] of [[4, 5], [3, 6], [2, 1]]) ok(at[f].z < at[b].z, `${l.id}/${s.id} spot ${f} is not in front of spot ${b} at the serve`);
 }
 // The ring drawn at each touch sits on the ball, and a serve is one touch, not two.
 let rings = 0;
