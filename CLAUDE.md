@@ -104,6 +104,10 @@ Two experiences, one design system:
   photo is attached only in `push-notify`, which re-checks that the person is an
   admin or runs that game;
   a new kind of notice from organizers needs `guard_host_notification`.
+- **Updates from the host** (`session_updates`, `lib/gameUpdates.ts`): a message sent
+  to everyone in a game also stays on its page. Only players with a place, its
+  organizer and admins can read it (RLS), never the public. One-way: no replies.
+  Messages to "Not confirmed yet" or "Confirmed" are never posted there.
 - **Full-width layout.** Player screens run edge to edge: sections use
   `.vsb-gutter` / `.vsb-section` (`padding-inline: clamp(20px, 3vw, 64px)`) and
   `FullWidthSection` / `SectionHeader` (src/components/layout/Section.tsx) —

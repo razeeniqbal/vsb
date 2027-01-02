@@ -72,6 +72,10 @@ export default function V2PreviewPage() {
           { queue_number: 2, display_name: 'Jeen', gender: 'Female', playing_position: null, avatar_url: null, is_me: true },
           { queue_number: 3, display_name: 'Ravi', gender: null, playing_position: 'Setter', avatar_url: null, is_me: false },
         ] : []}
+        updates={[
+          { id: 'u2', message: "We've moved to Court B. Same time.\nPark at the back, the front gate is closed.", created_at: '2026-10-02T09:04:00Z' },
+          { id: 'u1', message: 'Please bring a white or black shirt so we can split teams.', created_at: '2026-10-01T12:30:00Z' },
+        ]}
         settings={null}
         needsPasskey={false}
         unlocked
