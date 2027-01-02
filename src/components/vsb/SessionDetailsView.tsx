@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Info, Lock, MapPin, MessageCircle } from 'lucide-react';
-import { dateParts, formatDateLocale, formatPrice, formatTime } from '@/lib/format';
+import type { GameUpdate } from '@/lib/gameUpdates';
+import { dateParts, formatDateLocale, formatDateTimeLocale, formatPrice, formatTime } from '@/lib/format';
 import { getSessionStatus, SESSION_STATUS_KEY, type CourtPlayer, type SessionWithCount, type WaitlistPlayer } from '@/lib/sessions';
 import { SKILL_LEVEL_KEY, SKILL_LEVEL_STYLE } from '@/lib/volleyball';
 import { whatsappLink } from '@/lib/settings';
@@ -15,7 +16,9 @@ import { sessionImage } from '@/lib/sessionMedia';
 import { vsbAssets } from '@/lib/vsbAssets';
 
 // Presentation for /sessions/:id: ONE scrollable session experience (no tabs):
-//   this game (court | facts, price, action) → who's playing (full width)
+//   this game (court | facts, price, action) → updates from the host (only
+//   for players with a place, and only when there are any)
+//   → who's playing (full width)
 //   → what to know | venue + help.
 // A sticky bottom bar repeats price + action on phones once the booking panel
 // has scrolled away. Data and booking/waitlist behaviour live in SessionDetailsPage.
@@ -25,6 +28,8 @@ export interface SessionDetailsViewProps {
   players: CourtPlayer[];
   /** The waiting list in queue order (empty when nobody is waiting). */
   waiting?: WaitlistPlayer[];
+  /** Messages from the host, newest first (empty for anyone without a place). */
+  updates?: GameUpdate[];
   settings: ClubSettings | null;
   needsPasskey: boolean;
   unlocked: boolean;
@@ -34,7 +39,7 @@ export interface SessionDetailsViewProps {
   onJoinWaitlist: () => void;
 }
 
-export function SessionDetailsView({ session, players, waiting = [], settings, needsPasskey, unlocked, onUnlocked, onWaitlist, onBook, onJoinWaitlist }: SessionDetailsViewProps) {
+export function SessionDetailsView({ session, players, waiting = [], updates = [], settings, needsPasskey, unlocked, onUnlocked, onWaitlist, onBook, onJoinWaitlist }: SessionDetailsViewProps) {
   const { t, i18n } = useTranslation();
   const railRef = useRef<HTMLDivElement>(null);
   // The phone booking bar only appears once the booking panel is off screen,
@@ -160,6 +165,21 @@ export function SessionDetailsView({ session, players, waiting = [], settings, n
           </div>
         </div>
       </header>
+
+      {/* ===== Updates from the host ===== */}
+      {updates.length > 0 && (
+        <section id="updates" aria-labelledby="host-updates" className="vsb-section scroll-mt-16 border-b border-ink-600">
+          <h2 id="host-updates" className="vsb-display mb-6 text-3xl sm:text-4xl">{t('v2.sessionDetails.hostUpdates')}</h2>
+          <ol className="max-w-3xl divide-y divide-ink-600 border-y border-ink-600">
+            {updates.map((u) => (
+              <li key={u.id} className="py-4">
+                <p className="whitespace-pre-wrap break-words text-lg leading-relaxed text-chalk">{u.message}</p>
+                <time dateTime={u.created_at} className="mt-1 block text-sm text-muted">{formatDateTimeLocale(u.created_at, i18n.language)}</time>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       {/* ===== Who's playing: the people on this court ===== */}
       <div className="vsb-section border-b border-ink-600">

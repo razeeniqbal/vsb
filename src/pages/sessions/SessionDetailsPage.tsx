@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
 import { fetchCourtRoster, fetchWaitlistRoster, type CourtPlayer, type SessionWithCount, type WaitlistPlayer } from '@/lib/sessions';
+import { fetchGameUpdates, type GameUpdate } from '@/lib/gameUpdates';
 import { fetchClubSettings } from '@/lib/settings';
 import { useToast } from '@/context/ToastContext';
 import { useAuth } from '@/context/AuthContext';
@@ -25,6 +26,7 @@ export default function SessionDetailsPage() {
   const [settings, setSettings] = useState<ClubSettings | null>(null);
   const [players, setPlayers] = useState<CourtPlayer[]>([]);
   const [waiting, setWaiting] = useState<WaitlistPlayer[]>([]);
+  const [updates, setUpdates] = useState<GameUpdate[]>([]);
   const [needsPasskey, setNeedsPasskey] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
 
@@ -69,6 +71,20 @@ export default function SessionDetailsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [longId, code, profile]);
 
+  // Also when coming back to the app, so a phone left on this page shows the latest.
+  const sessionId = session?.id;
+  useEffect(() => {
+    if (!sessionId) return;
+    let current = true;
+    const load = () => {
+      if (document.visibilityState !== 'visible') return;
+      fetchGameUpdates(sessionId).then((u) => { if (current) setUpdates(u); }).catch(() => { /* the page works without them */ });
+    };
+    load();
+    document.addEventListener('visibilitychange', load);
+    return () => { current = false; document.removeEventListener('visibilitychange', load); };
+  }, [sessionId]);
+
   async function handleJoinWaitlist() {
     if (!session) return;
     const { data: existing } = await supabase
@@ -110,6 +126,7 @@ export default function SessionDetailsPage() {
       session={session}
       players={players}
       waiting={waiting}
+      updates={updates}
       settings={settings}
       needsPasskey={needsPasskey}
       unlocked={unlocked}

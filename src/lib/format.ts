@@ -97,6 +97,11 @@ export function dateParts(date: string | Date, lang: string) {
   };
 }
 
+// "Sat, 2 Jan, 5:04 pm" in the reader's language.
+export function formatDateTimeLocale(date: string, lang: string): string {
+  return new Date(date).toLocaleString(localeFor(lang), { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+}
+
 export function formatDateLocale(date: string | Date, lang: string, style: 'long' | 'medium' = 'long'): string {
   const d = toLocalDate(date);
   return d.toLocaleDateString(localeFor(lang), style === 'long'

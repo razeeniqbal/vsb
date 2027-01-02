@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Bell, Copy, MessageCircle, Send } from 'lucide-react';
+import { Bell, Copy, MessageCircle, Send, Trash2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { amountDue, type AdminBooking } from '@/lib/adminBookings';
@@ -11,6 +11,7 @@ import {
   fetchGameBookings, needsReview, owesPayment, sendGameMessage, sendPaymentReminder,
   slotOpenText, slotsLeftText, uniqueBookers, whatsappReminder,
 } from '@/lib/hostMessages';
+import { fetchGameUpdates, postGameUpdate, removeGameUpdate, type GameUpdate } from '@/lib/gameUpdates';
 import { useConsoleReceipts } from '@/lib/receiptWatch';
 import { buildRosterMessage, fetchSessionRoster } from '@/lib/sessions';
 import { supabase } from '@/lib/supabase';
@@ -53,6 +54,8 @@ export default function AdminMessagesPage() {
   const [audience, setAudience] = useState<Audience>('all');
   const [message, setMessage] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const [updates, setUpdates] = useState<GameUpdate[]>([]);
+  const [removing, setRemoving] = useState<string | null>(null);
 
   useEffect(() => {
     fetchAdminSessions(scope.ownerId).then(setAllSessions);
@@ -100,6 +103,17 @@ export default function AdminMessagesPage() {
       });
     return () => { current = false; };
   }, [receiptId, gameId, scope.bookingSelect, scope.ownerId, setParams, show]);
+
+  // What the game's page shows now. Apart from the bookings, so a failure here
+  // never hides the receipts.
+  const loadUpdates = useCallback(async () => {
+    if (!sessionId) return;
+    try {
+      const rows = await fetchGameUpdates(sessionId);
+      if (currentId.current === sessionId) setUpdates(rows);
+    } catch { /* keep what is shown */ }
+  }, [sessionId]);
+  useEffect(() => { setUpdates([]); setRemoving(null); loadUpdates(); }, [loadUpdates]);
 
   const taken = bookings?.length ?? 0;
   useEffect(() => {
@@ -154,11 +168,25 @@ export default function AdminMessagesPage() {
     if (!session) return;
     setBusy('message');
     const err = await sendGameMessage(session, recipients, message.trim());
+    // Only what everyone may read goes on the page; "not confirmed yet" stays private.
+    const pageErr = !err && audience === 'all' ? await postGameUpdate(session.id, message.trim()) : null;
     setBusy(null);
     setConfirming(false);
     if (err) { show(err, 'error'); return; }
-    show(`Sent to ${people}`, 'success');
+    if (pageErr) show(`Sent to ${people}, but it couldn't be added to the game's page.`, 'error');
+    else show(`Sent to ${people}`, 'success');
     setMessage('');
+    loadUpdates();
+  }
+
+  async function removeUpdate(id: string) {
+    setBusy(id);
+    const err = await removeGameUpdate(id);
+    setBusy(null);
+    setRemoving(null);
+    if (err) { show(err, 'error'); return; }
+    show("Removed from the game's page", 'success');
+    loadUpdates();
   }
 
   return (
@@ -242,7 +270,7 @@ export default function AdminMessagesPage() {
               <label htmlFor="msg-text" className="mb-1.5 mt-4 block text-sm font-medium text-slate-300">Message</label>
               <textarea id="msg-text" rows={5} maxLength={MAX_MESSAGE} className="v2-input !text-base" value={message}
                 onChange={(e) => { setMessage(e.target.value); setConfirming(false); }} placeholder="e.g. We've moved to Court B. Same time." />
-              <p className="mt-1.5 text-sm text-muted">Shows under the bell in the app, and on the phones of players who turned notifications on. Guests don't have one, so the person who booked them gets it.</p>
+              <p className="mt-1.5 text-sm text-muted">Shows under the bell in the app, and on the phones of players who turned notifications on. Guests don't have one, so the person who booked them gets it.{audience === 'all' ? " Also stays on the game's page for everyone with a place, including people who book later." : ' Not shown on the game\'s page.'}</p>
               {confirming ? (
                 <div className="mt-4">
                   <p className="text-sm text-slate-200">Send this to {people}? You can't take it back.</p>
@@ -257,6 +285,30 @@ export default function AdminMessagesPage() {
                 <button onClick={() => setConfirming(true)} disabled={!message.trim() || recipients.length === 0} className="v2-btn-primary mt-4">
                   <Send className="h-4 w-4" aria-hidden /> {recipients.length === 0 ? 'Nobody to send to' : `Send to ${people}`}
                 </button>
+              )}
+              {updates.length > 0 && (
+                <div className="mt-8">
+                  <h3 className="mb-2 font-semibold text-chalk">On the game's page</h3>
+                  <ul className="divide-y divide-ink-700 border-y border-ink-700">
+                    {updates.map((u) => (
+                      <li key={u.id} className="flex items-start justify-between gap-3 py-3">
+                        <div className="min-w-0">
+                          <p className="whitespace-pre-wrap break-words text-slate-200">{u.message}</p>
+                          <p className="mt-0.5 text-sm text-muted">{formatDateTime(u.created_at)}</p>
+                        </div>
+                        {removing === u.id ? (
+                          <div className="flex flex-shrink-0 gap-2">
+                            <button onClick={() => removeUpdate(u.id)} disabled={busy === u.id} className="adm-btn min-h-[40px] !text-red-300">Yes, remove</button>
+                            <button onClick={() => setRemoving(null)} disabled={busy === u.id} className="adm-btn min-h-[40px]">Keep</button>
+                          </div>
+                        ) : (
+                          <button onClick={() => setRemoving(u.id)} aria-label="Remove from the game's page" className="adm-btn min-h-[40px] flex-shrink-0"><Trash2 className="h-4 w-4" aria-hidden /></button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-1.5 text-sm text-muted">Removing one takes it off the page. It stays in the notifications already sent.</p>
+                </div>
               )}
             </section>
 
