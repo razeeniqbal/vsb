@@ -93,6 +93,23 @@ export class GenerationError extends Error {
 // canvas. Pinned by SHA-256 in generate-avatar; change both together.
 const STYLE_REFERENCE_URL = '/brand/avatar-style-v3.png';
 
+// About 1 MB, so one dropped connection on a phone shouldn't end the attempt:
+// try three times. Only a missing file means the page is out of date.
+async function loadStyle(): Promise<Blob> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(STYLE_REFERENCE_URL, attempt > 1 ? { cache: 'reload' } : undefined);
+      if (res.status === 404) throw new GenerationError('BAD_STYLE', 'Style reference missing');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.blob();
+    } catch (e) {
+      if (e instanceof GenerationError) throw e;
+      if (attempt === 3) throw new GenerationError('NETWORK', 'Style reference did not download');
+      await new Promise((r) => setTimeout(r, attempt * 1000));
+    }
+  }
+}
+
 // Uploads the cropped photo + style reference to the player's private folder,
 // then asks the edge function to generate. One idempotency key per attempt:
 // retrying the same attempt can never use a second generation.
@@ -101,8 +118,7 @@ export async function generateMyAvatar(userId: string, photo: Blob): Promise<voi
   const sourcePath = `${userId}/${key}.jpg`;
   const stylePath = `${userId}/${key}-style.png`;
 
-  const styleBlob = await fetch(STYLE_REFERENCE_URL).then((r) => (r.ok ? r.blob() : Promise.reject()))
-    .catch(() => { throw new GenerationError('BAD_STYLE', 'Style reference unavailable'); });
+  const styleBlob = await loadStyle();
 
   const [up1, up2] = await Promise.all([
     supabase.storage.from('player-sources').upload(sourcePath, photo, { contentType: 'image/jpeg', upsert: false }),
